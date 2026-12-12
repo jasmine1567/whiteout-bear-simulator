@@ -1,0 +1,41 @@
+{
+ "name": "ホワサバ ツールラボ",
+ "short_name": "ホワサバラボ",
+ "description": "ホワイトアウト・サバイバルの熊狩り計算ツールと攻略ガイド（非公式）",
+ "lang": "ja",
+ "start_url": "/?utm_source=homescreen",
+ "scope": "/",
+ "display": "minimal-ui",
+ "background_color": "#14161f",
+ "theme_color": "#14161f",
+ "icons": [
+  {
+   "src": "/assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "熊狩ダメージ・シミュレーター",
+   "short_name": "シミュレーター",
+   "url": "/tools/bear-hunt/?utm_source=homescreen"
+  },
+  {
+   "name": "世代別のおすすめ構成",
+   "short_name": "世代別",
+   "url": "/stats/?utm_source=homescreen"
+  }
+ ]
+}

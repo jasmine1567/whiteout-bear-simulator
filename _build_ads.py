@@ -16,8 +16,8 @@ CFG = json.load(open(os.path.join(ROOT, "_ads_config.json"), encoding="utf-8"))
 CHECK = "--check" in sys.argv
 
 GUIDES = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "guides", "*.html")))
-DATA = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "stats", "gen-*", "index.html"))) + ["stats/hero-usage/index.html", "tools/hero-list/index.html"]
-TOOLS = ["tools/%s/index.html" % t for t in ("bear-hunt", "commander-type", "damage-doctor", "frost-dragon", "left-hero", "troop-ratio")]
+DATA = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "stats", "gen-*", "index.html"))) + ["stats/index.html", "stats/hero-usage/index.html"]
+TOOLS = ["tools/%s/index.html" % t for t in ("bear-hunt", "commander-type", "damage-doctor", "frost-dragon", "hero-list", "left-hero", "troop-ratio")]
 GROUP = {}
 for g, pages in (("guides", GUIDES), ("data", DATA), ("tools", TOOLS)):
     for p in pages: GROUP[p.replace(os.sep, "/")] = g
@@ -28,7 +28,18 @@ CSS = (".ad-slot{clear:both;margin:48px auto;padding:0;text-align:center;max-wid
        ".ad-slot .ad-label{display:block;margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.04em;color:#8a90a2}"
        ".ad-slot ins.adsbygoogle{display:block;width:100%;max-width:336px;height:280px;margin:0 auto}"
        ".ad-slot:has(ins[data-ad-status=unfilled]){display:none}"
-       "@media print{.ad-slot{display:none}}")
+       ".ad-row{clear:both}.ad-side{display:none}"
+       # PC: 広告の右に自サイトの案内を並べ、記事の幅にそろえる（広告の数は増やさない）
+       "@media(min-width:900px){.ad-row{display:grid;grid-template-columns:336px minmax(0,1fr);gap:28px;align-items:center;max-width:828px;margin:48px auto 80px;padding:0 16px;box-sizing:content-box}"
+       ".ad-row .ad-slot{margin:0}"
+       ".ad-side{display:block;background:#fff;border:1px solid #e8eaf0;border-radius:16px;padding:22px 24px;text-align:left}"
+       ".ad-side .as-h{margin:0 0 6px;font-size:16px;font-weight:800;color:#1d2233;line-height:1.5}"
+       ".ad-side .as-p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#5b6276}"
+       ".ad-side a{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:11px 14px;border:1px solid #e8eaf0;border-radius:12px;font-size:14px;font-weight:700;color:#1d2233;text-decoration:none}"
+       ".ad-side a:first-of-type{background:#e85d12;border-color:#e85d12;color:#fff}"
+       ".ad-side a:hover{border-color:#ff8a3d}"
+       "body>.relposts,body>.wos-srcbox,body>.ad-slot{max-width:828px;margin-left:auto!important;margin-right:auto!important}}"
+       "@media print{.ad-slot,.ad-row{display:none}}")
 # 枠が画面に近づいてから読み込む（ページを開いた直後の表示を重くしない）
 JS = ("(function(){function go(){var l=document.querySelectorAll('.ad-slot ins.adsbygoogle'),i;"
       "function fill(e){if(e.getAttribute('data-wos-ad'))return;e.setAttribute('data-wos-ad','1');"
@@ -41,10 +52,21 @@ def head_block():
     return ('\n<!--ads:head--><style>%s</style>'
             '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s" crossorigin="anonymous"></script>'
             '<script>%s</script><!--/ads:head-->\n' % (CSS, CFG["client"], JS))
-def slot_block(slot, en):
+SIDE = {  # PC で広告の右に並べる自サイトの案内（スマホでは出さない）
+    "guides": (("自分の数字で試す", "記事の内容を、あなたの編成と兵数でそのまま計算できます。", (("/tools/bear-hunt/", "熊狩ダメージ・シミュレーター"), ("/stats/", "世代別のおすすめ構成"))),
+               ("Try it with your numbers", "Run what this article explains with your own line-up and troops.", (("/en/tools/bear-hunt/", "Bear Hunt Damage Simulator"), ("/en/stats/", "Best builds by generation")))),
+    "data":   (("この構成で試算する", "おすすめ構成を、あなたのステータスと兵数で計算できます。", (("/tools/bear-hunt/", "熊狩ダメージ・シミュレーター"), ("/stats/hero-usage/", "英雄利用度ランキング"))),
+               ("Test this build", "Calculate the recommended builds with your own stats and troops.", (("/en/tools/bear-hunt/", "Bear Hunt Damage Simulator"), ("/en/stats/hero-usage/", "Hero usage ranking")))),
+}
+def slot_block(slot, en, side=None):
     label = "Advertisement" if en else "スポンサーリンク"
-    return ('\n<!--ads:slot--><aside class="ad-slot" aria-label="%s"><span class="ad-label">%s</span>'
-            '<ins class="adsbygoogle" data-ad-client="%s" data-ad-slot="%s"></ins></aside><!--/ads:slot-->\n' % (label, label, CFG["client"], slot))
+    ad = ('<aside class="ad-slot" aria-label="%s"><span class="ad-label">%s</span>'
+          '<ins class="adsbygoogle" data-ad-client="%s" data-ad-slot="%s"></ins></aside>' % (label, label, CFG["client"], slot))
+    if side in SIDE:
+        h, p, links = SIDE[side][1 if en else 0]
+        ad = ('<div class="ad-row">%s<aside class="ad-side"><p class="as-h">%s</p><p class="as-p">%s</p>%s</aside></div>'
+              % (ad, h, p, "".join('<a href="%s">%s<span aria-hidden="true">→</span></a>' % l for l in links)))
+    return "\n<!--ads:slot-->" + ad + "<!--/ads:slot-->\n"
 
 # ---- CSP: 広告の読み込みに要る接続先を足す（足すだけ。消さない） ----
 ADS_HOSTS = ["https://pagead2.googlesyndication.com", "https://*.googlesyndication.com", "https://*.doubleclick.net", "https://*.google.com",
@@ -85,7 +107,8 @@ def place(html, rel, en):
     g, S, used = GROUP[rel], CFG["slots"], []
     def ins(pos, name):
         nonlocal html
-        html = html[:pos] + slot_block(S[name], en) + html[pos:]; used.append(name)
+        side = g if name in ("article_end", "data_bottom") else None
+        html = html[:pos] + slot_block(S[name], en, side) + html[pos:]; used.append(name)
     if g == "guides":
         end = html.find('<nav class="relposts"')
         if end < 0: return html, used

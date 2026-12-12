@@ -4,7 +4,7 @@
   "client": "ca-pub-4593324513914979",
   "groups": {
     "guides": true,
-    "data": false,
+    "data": true,
     "tools": false
   },
   "slots": {

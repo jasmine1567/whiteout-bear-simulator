@@ -107,3 +107,21 @@ python3 _build_sitemap.py   # sitemap.xml（日英+ hreflang）を再生成
 - 置かないページ: トップ、王城戦・兵器工場、規約・プライバシー・問い合わせ・運営者情報・更新履歴・投稿フォーム。
 - 広告のあるページだけ、CSP に広告の接続先を足し、同意モードの既定（EEA・英国・スイス以外）を許可にする。
 - `python3 _build_ads.py --check` で、書き込まずにどのページへ何枠入るかを確認できる。
+
+## 仕上げ（ツールを先に・共有画像）（2026-12-12 追加）
+
+`python3 _build_polish.py` — 公開HTML（直下と `/en/`）に次の2つを書き込む。**`_build_static.py` の後、`_build_ads.py` の前**に実行する（何度実行しても同じ結果）。
+順番: `_build_stats.py` → `_build_lang.py` → `_build_sitemap.py` → `_build_static.py` → `_build_polish.py` → `_build_ads.py` → `_build_links.py`。
+
+1. ツールページの組み替え: 見出し画像（.kv）・長い説明文・「このツールについて」・検証日の札（#updbox）を、入力欄の前から「詳しい解説」（#tool-article）の先頭の `.tool-info` へ移す。制作・公開日の行（toolkit.js）も `.tool-info` に入る。**ツールページでは、見出しのすぐ下に入力欄を置く**のが決まり。
+2. 共有したときの画像: 対応表 `OG`（見出し画像の名前）に従って og:image / twitter:image を `assets/og/<名前>.jpg`（1200×630）にし、カードを大きい形式にする。画像は `python3 _build_polish.py --images` で見出し画像から作り直す。新しいページを足したら `OG` に1行足す。
+
+スマホの文字サイズ（読む文章は12px以上）と押す部品の大きさは `assets/site.css` 末尾の「v152」ブロックにまとめてある。攻略ガイドでは検証日・対応世代の札を出さない（toolkit.js `WOS_UPDATEBOX`）。
+
+## v153（2026-12-12）トップページの整理・フッター・ホーム画面追加・前回との差
+
+- **トップページ**（`index.html`／`en/index.html`／原本 `_src/index.html` の3つを同じ内容に直してある）: ツールは「看板1本（大きいカード）＋残り8本を1行ずつ（`.hm-trow`）」、攻略ガイドは「4本＋『すべてのガイドを見る』（`details.hm-more`）」。どちらも**HTMLに直接書いた一覧**で、スクリプトでは描いていない。ツールやガイドを足したら、この一覧にも1行足す（並びは利用の多い順）。下の文章にあった「ツール一覧」「攻略ガイド一覧」「運営者・方針」「公式動画」は重複なので削除した。
+- **フッター**（`assets/toolkit.js` `WOS_FOOT`）: スマホ（700px以下）では見出しだけ出し、矢印（`.foot-tg`）で開閉する。PC は常に開いたまま。
+- **ホーム画面に追加**: `manifest.webmanifest`（直下）と `assets/icon-192.png` `icon-512.png` `icon-maskable-512.png`。全ページの head へのリンクは `_build_polish.py` が入れる。
+- **前回との差**: `assets/bear-prev.js`（圧縮の対象外。そのまま編集してよい）。熊狩シミュレーターの結果欄に、30分以上前に最後に表示していた予測ダメージとの差を出す。値は端末内（localStorage `bh_prev`）だけに保存し、送信しない。
+- スタイルは `assets/site.css` 末尾の「v153」ブロック。メニューの高さ（59px／PC 63px）を先に確保している。
