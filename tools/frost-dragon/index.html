@@ -19,6 +19,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
@@ -28,8 +30,11 @@
 <meta property="og:title" content="霜竜イベント 同盟配置計算ツール｜総力集計・ボーダー自動判定">
 <meta property="og:description" content="参加希望同盟の人数・総力を入力するだけで、どの同盟がどの入れ物に入ればボーダーを超えられるかを自動計算。分割指示・共有テキストにも対応。">
 <meta property="og:url" content="https://whitesim-lab.com/tools/frost-dragon/">
-<meta property="og:image" content="https://whitesim-lab.com/favicon.png?v=85">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://whitesim-lab.com/assets/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://whitesim-lab.com/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/tools/frost-dragon/"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/tools/frost-dragon/"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/tools/frost-dragon/">
 <link rel="canonical" href="https://whitesim-lab.com/tools/frost-dragon/">
 <style>
@@ -219,8 +224,6 @@
   <span class="i18n-ja-inline">参加希望同盟の総力を集計し、どの同盟がどの「入れ物」に入ればエントリーボーダー（上位100位）を超えられるかを自動計算します。</span>
 </p>
 
-<div id="updbox"></div>
-<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>霜竜イベントで、参加希望同盟の総力を集計し、どの同盟がどの「入れ物」（集合先の同盟）に入ればすべての入れ物がエントリーボーダーを超えるかを計算します。空き枠と総力の両方を満たす振り分け案と、必要なら同盟を分割する案まで分かります。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>各入れ物の現在総力と空き人数、参加希望同盟の総力と人数を入力とし、ボーダーを超えつつ人数上限に収まる組み合わせを探索します。並べ替えだけでは全ての入れ物が超えられない場合は、1つの同盟を総力ベースで分割して複数の入れ物に配分する案を提示します。ボーダーは前回イベントの100位ラインを目安に設定してください。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>STEP1で参加ボーダーを設定し、STEP2で入れ物の同盟、STEP3で参加希望の同盟を入力すると、配置結果が表示されます。結果はそのままコピーしてサーバーチャットや同盟チャットに貼り付けられます。抜ける予定のメンバーは空き人数から差し引いておくと正確です。</p></div></div></div></section>
 
 
 <div class="fd" id="fdApp">
@@ -401,6 +404,11 @@
 
 <!-- ===== 解説記事 ===== -->
 <article class="fd-article" id="tool-article">
+<div class="tool-info">
+<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>霜竜イベントで、参加希望同盟の総力を集計し、どの同盟がどの「入れ物」（集合先の同盟）に入ればすべての入れ物がエントリーボーダーを超えるかを計算します。空き枠と総力の両方を満たす振り分け案と、必要なら同盟を分割する案まで分かります。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>各入れ物の現在総力と空き人数、参加希望同盟の総力と人数を入力とし、ボーダーを超えつつ人数上限に収まる組み合わせを探索します。並べ替えだけでは全ての入れ物が超えられない場合は、1つの同盟を総力ベースで分割して複数の入れ物に配分する案を提示します。ボーダーは前回イベントの100位ラインを目安に設定してください。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>STEP1で参加ボーダーを設定し、STEP2で入れ物の同盟、STEP3で参加希望の同盟を入力すると、配置結果が表示されます。結果はそのままコピーしてサーバーチャットや同盟チャットに貼り付けられます。抜ける予定のメンバーは空き人数から差し引いておくと正確です。</p></div></div></div></section>
+<div id="updbox"></div>
+</div>
+
   <div class="i18n-ja">
     <h2>霜竜イベントの「入れ物」戦略とは</h2>
     <p>霜竜イベントは同盟単位でエントリーし、<b>エントリー可能なサーバーの中で同盟総力の上位100位以内</b>に入る必要があります。多くのサーバーでは単独同盟のままだと総力が足りないため、サーバー内の有志が1〜2同盟（強豪サーバーなら3同盟）に集まってボーダー超えを目指す「入れ物」戦略が定番です。</p>

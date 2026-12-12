@@ -1,6 +1,6 @@
 /* =====================================================================
    兵器工場争奪戦 ツール  app.js  (v5)
-   作戦シミュレータ(計画) ⇄ 模擬戦シミュレータ(敵を加えた試算)。共有リンク対応。
+   作戦シミュレーター(計画) ⇄ 模擬戦シミュレーター(敵を加えた試算)。共有リンク対応。
    ゲーム時間: 60分 / 0-3分=準備(移転・攻撃不可) / 3-18分=中央以外攻撃可 /
    18-60分=全施設攻撃可 / 23-60分=武器工房(四隅)出現。占拠120秒。占拠"開始"時に被占領側ポイント半分散逸。
    数値は BUILDINGS / BUFF / GAME で調整可能。
@@ -95,8 +95,8 @@ var MODE=(function(){ try{ return localStorage.getItem('wos_fb_mode')||'plan'; }
 function setMode(m){ if(m===MODE)return; teardown(); MODE=m; try{localStorage.setItem('wos_fb_mode',m);}catch(e){} renderModeBar(); render(); track('fb_mode',{m:m}); }
 function renderModeBar(){
   $('modeBar').innerHTML=
-    '<button class="fs-mode'+(MODE==='plan'?' on':'')+'" data-m="plan"><span class="ic">🗺️</span>'+T('作戦シミュレータ','Op Planner')+'</button>'+
-    '<button class="fs-mode'+(MODE==='mock'?' on':'')+'" data-m="mock"><span class="ic">⚔️</span>'+T('模擬戦シミュレータ','Mock Battle')+'</button>'+
+    '<button class="fs-mode'+(MODE==='plan'?' on':'')+'" data-m="plan"><span class="ic">🗺️</span>'+T('作戦シミュレーター','Op Planner')+'</button>'+
+    '<button class="fs-mode'+(MODE==='mock'?' on':'')+'" data-m="mock"><span class="ic">⚔️</span>'+T('模擬戦シミュレーター','Mock Battle')+'</button>'+
     '<div class="fs-sharewrap"><button class="fs-share" id="shareBtn">🔗 '+T('共有','Share')+'</button></div>';
   Array.prototype.forEach.call(document.querySelectorAll('.fs-mode'),function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); }); });
   $('shareBtn').addEventListener('click',openShareModal);
@@ -147,7 +147,7 @@ function timelineHTML(elapsedSec){
 }
 
 /* =====================================================================
-   ================= 作戦シミュレータ (PLANNER) =================
+   ================= 作戦シミュレーター (PLANNER) =================
    ===================================================================== */
 var KEYP='wos_fieldsim_v3';
 function sampleScenario(){
@@ -201,7 +201,7 @@ function renderPlanHeader(){
   if(P.view==='home'){
     var cl=P.clock;
     function spd(v){ return '<button class="fs-spbtn'+(P.speed===v?' on':'')+'" data-s="'+v+'">×'+v+'</button>'; }
-    header.innerHTML='<div class="fs-title"><div class="t"><span class="dot"></span>'+T('作戦シミュレータ','Op Planner')+'</div><div class="s">'+T('ゲーム開始からの時間で作戦が進行','Plays out from game start')+'</div></div>'+sub+
+    header.innerHTML='<div class="fs-title"><div class="t"><span class="dot"></span>'+T('作戦シミュレーター','Op Planner')+'</div><div class="s">'+T('ゲーム開始からの時間で作戦が進行','Plays out from game start')+'</div></div>'+sub+
       '<div class="fs-transport">'+
         '<button class="fs-bigplay'+(cl.running?' playing':'')+'" id="pPlay"><span class="ic">'+(cl.running?'⏸':'▶')+'</span>'+(cl.running?T('一時停止','Pause'):T('シミュレーション開始','Start sim'))+'</button>'+
         '<div class="fs-clockbox"><span class="lab">'+T('経過','Elapsed')+'</span><span class="fs-clock'+(cl.running?' run':'')+'">'+mmss(cl.elapsed)+'</span><span class="lab">/ 60:00</span></div>'+
@@ -406,7 +406,7 @@ function refreshPlanHomeCards(){ if(P.view!=='home')return;
 }
 
 /* =====================================================================
-   ================= 模擬戦シミュレータ (MOCK) =================
+   ================= 模擬戦シミュレーター (MOCK) =================
    ===================================================================== */
 var KEYM='wos_fb_mock_v6';
 function mockBlank(){ var o={owners:{},capturing:{},occSec:{},bank:{},harvestProg:{},harvestDone:{},firstTaken:{},rallies:[],focus:{},aces:{}};
@@ -494,16 +494,16 @@ function renderMock(){
   renderMockHeader(); renderMockBar(); renderMockMap(); renderMockPanel(); mockSave();
 }
 function renderMockNoScenario(){
-  header.className='fs-head'; header.innerHTML='<div class="fs-title"><div class="t"><span class="dot"></span>'+T('模擬戦シミュレータ','Mock Battle')+'</div><div class="s">'+T('作戦シナリオに敵の動きを加えて試算','Add enemy moves to your plan')+'</div></div>';
+  header.className='fs-head'; header.innerHTML='<div class="fs-title"><div class="t"><span class="dot"></span>'+T('模擬戦シミュレーター','Mock Battle')+'</div><div class="s">'+T('作戦シナリオに敵の動きを加えて試算','Add enemy moves to your plan')+'</div></div>';
   scorebar.style.display='none'; tiles.innerHTML=''; ovTL.innerHTML=''; ovTR.innerHTML=''; brushInd.innerHTML=''; panel.innerHTML='';
-  banner.innerHTML='<div class="fs-notice"><div class="tx">'+T('まず <b>作戦シミュレータ</b> でチーム編成とフェーズ別の作戦を設定してください。模擬戦は、その作戦に沿って自軍が動き、敵の動きを加えてゲームを再現します。','First set up your teams & phase plans in the <b>Op Planner</b>. The mock battle drives your side from that plan and adds the enemy.')+'</div><button id="goPlan">'+T('作戦シミュレータへ →','Open Op Planner →')+'</button></div>';
+  banner.innerHTML='<div class="fs-notice"><div class="tx">'+T('まず <b>作戦シミュレーター</b> でチーム編成とフェーズ別の作戦を設定してください。模擬戦は、その作戦に沿って自軍が動き、敵の動きを加えてゲームを再現します。','First set up your teams & phase plans in the <b>Op Planner</b>. The mock battle drives your side from that plan and adds the enemy.')+'</div><button id="goPlan">'+T('作戦シミュレーターへ →','Open Op Planner →')+'</button></div>';
   $('goPlan').addEventListener('click',function(){ setMode('plan'); });
 }
 
 function renderMockHeader(){
   header.className='fs-head';
   function spd(v){ return '<button class="fs-spbtn'+(M.speed===v?' on':'')+'" data-s="'+v+'">×'+v+'</button>'; }
-  header.innerHTML='<div class="fs-title"><div class="t"><span class="dot"></span>'+T('模擬戦シミュレータ','Mock Battle')+'</div><div class="s">'+T('自軍は作戦どおり／敵を手動or自動で','Ally follows plan; enemy manual/auto')+'</div></div>'+
+  header.innerHTML='<div class="fs-title"><div class="t"><span class="dot"></span>'+T('模擬戦シミュレーター','Mock Battle')+'</div><div class="s">'+T('自軍は作戦どおり／敵を手動or自動で','Ally follows plan; enemy manual/auto')+'</div></div>'+
     '<div class="fs-transport">'+
       '<button class="fs-bigplay'+(M.playing?' playing':'')+'" id="mPlay"><span class="ic">'+(M.playing?'⏸':'▶')+'</span>'+(M.playing?T('一時停止','Pause'):T('シミュレーション開始','Start sim'))+'</button>'+
       '<div class="fs-clockbox"><span class="lab">'+T('経過','Elapsed')+'</span><span class="fs-clock'+(M.playing?' run':'')+'">'+mmss(M.elapsed)+'</span><span class="lab">/ 60:00</span></div>'+
@@ -870,7 +870,7 @@ function mockStep(){ if(MODE!=='mock'||!M.playing||M.ended||!scenarioReady(mockS
 function buildStatic(){
   $('h1').innerHTML=T('兵器工場争奪戦','Foundry Battle')+' <span class="acc">'+T('フィールドツール','Field Tool')+'</span>';
   $('tag').textContent=T('フィールド作戦ツール','Field Tool');
-  $('lead').innerHTML=T('「兵器工場争奪戦」のフィールドツール。<b>作戦シミュレータ</b>でチームとフェーズ別の作戦を計画し、<b>模擬戦シミュレータ</b>で敵の動き(手動/自動)を加えてゲームを再現。結果は共有リンクで配れます。',
+  $('lead').innerHTML=T('「兵器工場争奪戦」のフィールドツール。<b>作戦シミュレーター</b>でチームとフェーズ別の作戦を計画し、<b>模擬戦シミュレーター</b>で敵の動き(手動/自動)を加えてゲームを再現。結果は共有リンクで配れます。',
     'Field tool for Foundry Battle. Plan teams & phases in the <b>Op Planner</b>, then add enemy moves (manual/auto) in the <b>Mock Battle</b>. Share results via link.');
   $('hHelp').textContent=T('使い方','How to use'); $('hData').textContent=T('施設データ(仕様準拠)','Facility data');
   $('helpgrid').innerHTML=[
@@ -883,7 +883,7 @@ function buildStatic(){
     BUILDINGS.filter(function(b){return b.cat!=='res';}).map(function(b){ return '#'+b.num+'='+bname(b)+'('+fmtN(b.init)+'/+'+b.pts+')'; }).join(' / ')+
     T('。試合60分・0-3分準備・3-18分は中央以外・18分で中央開放・23分に武器工房④が四隅出現。占拠120秒。占領中拠点への攻撃は集結5分＋行軍45秒後に着弾(中立は行軍30秒のみ)。被占領は"占拠開始"時にポイント半分散逸。再入場12分固定。数値は app.js の BUILDINGS / GAME で調整可。',
       '. 60-min match; 0-3 prep; 18 central opens; 23 four workshops; 120s capture; attacks on held sites land after 5-min rally + 45s march (neutral: 30s march only); half scatters at capture start; 12-min re-entry. Edit BUILDINGS/GAME in app.js.');
-  $('relbar').innerHTML='<a href="../bear-hunt/index.html">'+T('→ 熊狩シミュレーター','→ Bear Hunt')+'</a><a href="../troop-ratio/index.html">'+T('→ 兵士比率シミュ','→ Troop Ratio')+'</a><a href="../king-castle/index.html">'+T('→ 王城戦','→ Castle Battle')+'</a><a href="../../guides/bear-hunt-guide.html">'+T('→ 攻略ガイド','→ Guides')+'</a>';
+  $('relbar').innerHTML='<a href="../bear-hunt/">'+T('→ 熊狩シミュレーター','→ Bear Hunt')+'</a><a href="../troop-ratio/index.html">'+T('→ 兵士比率シミュ','→ Troop Ratio')+'</a><a href="../king-castle/index.html">'+T('→ 王城戦','→ Castle Battle')+'</a><a href="../../guides/bear-hunt-guide.html">'+T('→ 攻略ガイド','→ Guides')+'</a>';
   if(EN){ $('htmlroot').lang='en'; document.title='Foundry Battle Field Tool | Whiteout Tools Lab'; $('crumb').innerHTML='<a href="../../index.html?lang=en">Home</a> &gt; Foundry Battle'; }
 }
 function init(){ try{window.__fb={M:M,GAME:GAME};}catch(e){} var loaded=tryLoadShare(); buildStatic(); renderModeBar(); render(); if(loaded)toast(T('共有された作戦を読み込みました','Loaded shared plan'));

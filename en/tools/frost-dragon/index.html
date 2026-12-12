@@ -19,6 +19,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
@@ -28,8 +30,11 @@
 <meta property="og:title" content="Frost Dragon Alliance Placement Calculator | Whiteout Tools Lab">
 <meta property="og:description" content="Whiteout Survival Frost Dragon event placement calculator: enter applicant alliances' power and headcount and get an assignment that clears the entry border for every host alliance.">
 <meta property="og:url" content="https://whitesim-lab.com/en/tools/frost-dragon/">
-<meta property="og:image" content="https://whitesim-lab.com/favicon.png?v=85">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://whitesim-lab.com/assets/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://whitesim-lab.com/assets/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/tools/frost-dragon/"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/tools/frost-dragon/"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/tools/frost-dragon/">
 <link rel="canonical" href="https://whitesim-lab.com/en/tools/frost-dragon/">
 <style>
@@ -219,8 +224,6 @@
   <span class="i18n-en-inline">Aggregate the power of applicant alliances and automatically work out which alliance should merge into which "host" so every host clears the entry border (top 100).</span>
 </p>
 
-<div id="updbox"></div>
-<section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>For the Frost Dragon event, total up the power of alliances that want to join and work out which alliance should move into which 'host' alliance so that every host clears the entry border. You get an assignment that satisfies both open slots and power, and a split plan if needed.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>Inputs are each host's current power and open slots plus each applicant alliance's power and headcount; the tool searches for combinations that clear the border while fitting the headcount cap. If reshuffling alone can't get every host over the line, it proposes splitting one alliance by power across several hosts. Set the border a little above last event's rank-100 line.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>STEP 1: set the entry border. STEP 2: enter the host alliances. STEP 3: enter the applicant alliances. The placement result appears and can be copied straight into server or alliance chat. Subtract members who plan to leave from the hosts' open slots for accuracy.</p></div></div></div></section>
 
 
 <div class="fd" id="fdApp">
@@ -401,6 +404,11 @@
 
 <!-- ===== 解説記事 ===== -->
 <article class="fd-article" id="tool-article">
+<div class="tool-info">
+<section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>For the Frost Dragon event, total up the power of alliances that want to join and work out which alliance should move into which 'host' alliance so that every host clears the entry border. You get an assignment that satisfies both open slots and power, and a split plan if needed.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>Inputs are each host's current power and open slots plus each applicant alliance's power and headcount; the tool searches for combinations that clear the border while fitting the headcount cap. If reshuffling alone can't get every host over the line, it proposes splitting one alliance by power across several hosts. Set the border a little above last event's rank-100 line.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>STEP 1: set the entry border. STEP 2: enter the host alliances. STEP 3: enter the applicant alliances. The placement result appears and can be copied straight into server or alliance chat. Subtract members who plan to leave from the hosts' open slots for accuracy.</p></div></div></div></section>
+<div id="updbox"></div>
+</div>
+
   
   <div class="i18n-en">
     <h2>The "host alliance" strategy for the Frost Dragon event</h2>

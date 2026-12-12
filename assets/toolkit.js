@@ -47,7 +47,7 @@
         { h:['熊狩り','Bear Hunt'], items:[
           ['tools/bear-hunt/','熊狩ダメージ・シミュレーター','Bear Hunt Damage Simulator','集結1回のダメージを推定','Estimate one rally\'s damage','pets'],
           ['tools/left-hero/','左英雄チェッカー','Left-Hero Checker','乗りで効く英雄を判定','Which joiner heroes count','person_search'],
-          ['tools/troop-ratio/','兵士比率シミュレータ','Troop Ratio Simulator','盾:槍:弓の比率を比較','Compare Inf:Lan:Mks ratios','pie_chart'],
+          ['tools/troop-ratio/','兵士比率シミュレーター','Troop Ratio Simulator','盾:槍:弓の比率を比較','Compare Inf:Lan:Mks ratios','pie_chart'],
           ['tools/damage-doctor/','ダメージが伸びない原因診断','Damage Doctor','伸び悩みの原因を診断','Find why damage stalls','stethoscope']
         ]},
         { h:['イベント','Events'], items:[
@@ -285,7 +285,9 @@
         }
         gr.items.forEach(function(it){ links += '<a href="'+d+it[0]+'">'+esc(EN?it[2]:it[1])+'</a>'; });
       });
-      return '<div class="foot-col"><div class="foot-h">'+ic(c.icon)+'<a href="'+d+c.href+'">'+esc(EN?c.label[1]:c.label[0])+'</a></div>'+links+'</div>';
+      /* スマホでは見出しだけ出し、右の矢印で開閉する（PCは常に開いたまま。開閉は下の foot-tg の処理） */
+      return '<div class="foot-col"><div class="foot-h">'+ic(c.icon)+'<a href="'+d+c.href+'">'+esc(EN?c.label[1]:c.label[0])+'</a>'
+        +'<button type="button" class="foot-tg" aria-expanded="false" aria-label="'+esc(EN?('Show '+c.label[1]):(c.label[0]+'を開く'))+'">'+ic('keyboard_arrow_down')+'</button></div>'+links+'</div>';
     }).join('');
     return '<footer class="sitefoot"><div class="in">'
       +'<div class="foot-brand"><a class="foot-logo" href="'+(d||'./')+'"><span class="logo"><svg class="ic"><use href="#ic-paw"></use></svg></span><span>'+NAV.brand+'</span></a>'
@@ -297,8 +299,16 @@
       +'<p class="foot-copy">© 2026 '+(EN?'Whiteout Tools Lab':'ホワサバ ツールラボ')+'</p></div>'
       +'</div></footer>';
   };
+  document.addEventListener('click',function(e){
+    var t=e.target; if(t && t.nodeType===3) t=t.parentElement;
+    var bt=t && t.closest && t.closest('.foot-tg'); if(!bt) return;
+    var col=bt.closest('.foot-col'); if(!col) return;
+    var on=!col.classList.contains('open'); col.classList.toggle('open',on); bt.setAttribute('aria-expanded',on?'true':'false');
+  });
   window.WOS_UPDATEBOX = function(opt){
     opt=opt||{};
+    /* 攻略ガイドでは出さない（日付は執筆者の行に出ている。検証日・対応世代の札は内容を見直したときだけ意味があるため） */
+    if(/\/guides\//.test(location.pathname||'')) return '';
     var d=opt.date||'2026-06-15', g=opt.gen||16;
     if(EN) return '<div class="updbox"><span class="u1">Last verified '+d+'</span>'
       +'<span class="u2">Up to Gen '+g+'</span>'+(opt.note_en?'<span class="u3">Recent: '+opt.note_en+'</span>':'')+'</div>';
@@ -339,7 +349,7 @@
     var TOOLS={
       'bear-hunt':['熊狩ダメージ・シミュレーター','Bear Hunt Simulator'],
       'left-hero':['左英雄チェッカー','Left-Hero Checker'],
-      'troop-ratio':['兵士比率シミュレータ','Troop Ratio Simulator'],
+      'troop-ratio':['兵士比率シミュレーター','Troop Ratio Simulator'],
       'damage-doctor':['ダメージが伸びない原因診断','Damage Doctor'],
       'commander-type':['指揮官タイプ診断','Commander Type Quiz'],
       'hero-list':['英雄一覧・データベース','Hero Database'],
@@ -431,6 +441,9 @@
           +'<span>'+ic('verified')+'検証環境：1567サーバー</span></div>';
       injectCss();
       var wrap=document.createElement('div'); wrap.innerHTML=html; var el=wrap.firstChild;
+      /* ツールは入力欄を先に見せるため、制作情報は「詳しい解説」の先頭（.tool-info）に置く */
+      var info=isTool && document.querySelector('#tool-article .tool-info');
+      if(info){ info.appendChild(el); return; }
       var anchor=document.getElementById('updbox') || document.querySelector('.crumb') || document.querySelector('h1');
       if(anchor && anchor.tagName==='H1' && anchor.parentNode && anchor.parentNode.tagName==='HEADER') anchor=anchor.parentNode;
       if(anchor && anchor.parentNode){ anchor.parentNode.insertBefore(el, anchor.nextSibling); }
@@ -485,7 +498,7 @@
       'troop-ratio.html':[
         ['st','アルテマ「熊狩行動のおすすめ英雄編成と兵士比率」(10:30:60推奨・弓100%は約2割低下の記載)','Altema: Bear Hunt formations & ratio (recommends 10:30:60; notes ~20% drop at 100% archers)','https://altema.jp/whiteoutsurvival/kumakari'],
         ['of','ホワサバ公式X:熊狩り検証記事の紹介ポスト','Official WOS Japan X: Bear Hunt verification feature','https://x.com/WOS_Japan/status/1866769908379660506'],
-        ['we','当サイト:兵士比率シミュレータ(自分の兵数で横並び比較)','This site: Troop Ratio Simulator','/tools/troop-ratio/']],
+        ['we','当サイト:兵士比率シミュレーター(自分の兵数で横並び比較)','This site: Troop Ratio Simulator','/tools/troop-ratio/']],
       'left-hero.html':[
         ['st','アルテマ「熊狩行動のおすすめ英雄編成と兵士比率」(参加者は左端スロットのみ効果発揮の記載)','Altema: Bear Hunt formations (joiners: only the leftmost slot takes effect)','https://altema.jp/whiteoutsurvival/kumakari'],
         ['of','ホワサバ公式X:ユーザー発信の熊狩り攻略紹介','Official WOS Japan X: community Bear Hunt guide feature','https://x.com/WOS_Japan/status/1753357597321912642'],
@@ -542,7 +555,7 @@
           ?'Per site policy we distinguish official info, strategy sites, community voices and our own research. External content belongs to its authors.'
           :'当サイトの方針として、公式情報・攻略サイト・コミュニティの声・当サイト検証を区別して表記しています。外部リンクの内容は各著作者に帰属します。')+'</p></div>';
       var rel=document.querySelector('.relposts');
-      if(rel && rel.parentNode){ var adp=rel.previousElementSibling; rel.parentNode.insertBefore(box, (adp && /(^| )ad-slot( |$)/.test(adp.className||''))?adp:rel); } /* 出典は広告枠の前に置く */
+      if(rel && rel.parentNode){ var adp=rel.previousElementSibling; rel.parentNode.insertBefore(box, (adp && /(^| )ad-(slot|row)( |$)/.test(adp.className||''))?adp:rel); } /* 出典は広告枠の前に置く */
       else{ var w=document.querySelector('div.wrap'); if(w) w.appendChild(box); }
     }
     if(document.readyState!=='loading') run(); else document.addEventListener('DOMContentLoaded',run);

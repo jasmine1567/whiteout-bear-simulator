@@ -22,6 +22,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
@@ -31,8 +33,11 @@
 <meta property="og:title" content="熊狩り 左英雄チェッカー｜乗りで効く英雄を一発判定 | ホワサバ ツールラボ">
 <meta property="og:description" content="ホワサバ熊狩り(Bear Hunt)の「左英雄」が乗りで効くかを一発判定。第1遠征スキルの有効/無効、4枠の組み合わせ最適化、世代別の候補一覧。集結に乗る前のチェックに。">
 <meta property="og:url" content="https://whitesim-lab.com/tools/left-hero/">
-<meta property="og:image" content="https://whitesim-lab.com/favicon.png?v=85">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://whitesim-lab.com/assets/og/shield.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://whitesim-lab.com/assets/og/shield.jpg?v=1">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/tools/left-hero/"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/tools/left-hero/"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/tools/left-hero/">
 <link rel="canonical" href="https://whitesim-lab.com/tools/left-hero/">
 </head>
@@ -44,10 +49,7 @@
 <div class="toolhead">
   <h1>熊狩り <span class="acc">左英雄チェッカー</span></h1>
 </div>
-<div id="updbox"></div>
 <p class="lead">集結に「乗る側」で意味を持つのは、編成の<b>左端の英雄の第1遠征スキルだけ</b>です。あなたが左に置こうとしている英雄が熊に効くのかを判定し、4人分そろえた時の相性まで診断します。</p>
-<figure class="kv"><img src="/assets/kv/shield.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
-<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>集結に「乗る」側で効果を発揮するのは、編成の左端に置いた英雄の第1遠征スキルだけです。このルールに沿って、あなたが選んだ英雄が熊狩りの集結で実際に貢献しているかを判定し、参加者4枠のスキルの種類のかたよりも確認できます。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>英雄マスタをもとに各英雄の第1遠征スキルを「与ダメ／攻撃／殺傷／確率系／熊には効果なし」に分類し、単体ボスである熊に効くかどうかを判定します。同じ種類のスキルは加算で頭打ちになるため、4枠の種類が分散しているほど集結全体のダメージが伸びやすいと評価します。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>現在の世代を選び、一覧から参加者4人が左端に置く英雄をタップして選びます。判定結果に効果の有無・スキルの種類・入れ替え候補が表示されるので、効果なしと出た英雄は同じ兵種の別の英雄に替えてみてください。</p></div></div></div></section>
 
 
 <div class="card">
@@ -67,7 +69,7 @@
 </div>
 
 <div class="relbar">
-  <a href="../troop-ratio/">→ 兵士比率シミュレータ</a>
+  <a href="../troop-ratio/">→ 兵士比率シミュレーター</a>
   <a href="../damage-doctor/">→ ダメージが伸びない原因診断</a>
   <a href="../../guides/left-hero.html">→ 左英雄の仕組みを記事で読む</a>
 </div>
@@ -84,6 +86,12 @@
 </div>
 
 <section class="tool-article" id="tool-article">
+<div class="tool-info">
+<figure class="kv"><img src="/assets/kv/shield.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
+<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>集結に「乗る」側で効果を発揮するのは、編成の左端に置いた英雄の第1遠征スキルだけです。このルールに沿って、あなたが選んだ英雄が熊狩りの集結で実際に貢献しているかを判定し、参加者4枠のスキルの種類のかたよりも確認できます。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>英雄マスタをもとに各英雄の第1遠征スキルを「与ダメ／攻撃／殺傷／確率系／熊には効果なし」に分類し、単体ボスである熊に効くかどうかを判定します。同じ種類のスキルは加算で頭打ちになるため、4枠の種類が分散しているほど集結全体のダメージが伸びやすいと評価します。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>現在の世代を選び、一覧から参加者4人が左端に置く英雄をタップして選びます。判定結果に効果の有無・スキルの種類・入れ替え候補が表示されるので、効果なしと出た英雄は同じ兵種の別の英雄に替えてみてください。</p></div></div></div></section>
+<div id="updbox"></div>
+</div>
+
 <div class="i18n-ja">
 <h2>左英雄チェッカーとは</h2>
 <p class="ta-lead">熊狩りの集結では、<strong>集結主（編成のいちばん左に置く英雄）の第1遠征スキル</strong>が、集結に参加する全員へ影響します。逆に、乗り手（集結に参加する側）の左英雄が常に効くとは限りません。本ツールは、<strong>あなたの「左英雄」が乗りで効くかどうかを一発で判定</strong>し、4枠の組み合わせ最適化や世代別の候補を提示する非公式チェッカーです。</p>
@@ -110,13 +118,13 @@
   <dt>強い英雄を左に置けば良いのでは？</dt>
   <dd>必ずしもそうではありません。第1遠征スキルが集結向きかどうかが重要で、攻撃力が高くても乗らないことがあります。</dd>
   <dt>乗り手側の編成は気にしなくて良い？</dt>
-  <dd>集結主ほどではありませんが、兵種比率や英雄の組み合わせはダメージに影響します。比率は「兵士比率シミュレータ」で確認できます。</dd>
+  <dd>集結主ほどではありませんが、兵種比率や英雄の組み合わせはダメージに影響します。比率は「兵士比率シミュレーター」で確認できます。</dd>
 </dl></div>
 
 <h2>関連ツール・ガイド</h2>
 <div class="ta-links">
   <a href="../bear-hunt/">熊狩ダメージ・シミュレーター</a>
-  <a href="../troop-ratio/">兵士比率シミュレータ</a>
+  <a href="../troop-ratio/">兵士比率シミュレーター</a>
   <a href="../damage-doctor/">ダメージが伸びない原因診断</a>
   <a href="../../guides/left-hero.html">左英雄の選び方（ガイド）</a>
   <a href="../../guides/leader-formation.html">集結主・編成ガイド</a>
@@ -222,7 +230,7 @@ function buildResult(){
 </script>
 
 <script>
-window.LH_TR = { "現在の世代(これ以降の英雄は表示しません)": "Current generation (heroes newer than this are hidden)", "下の一覧から、参加者4人が左端に置く英雄を選んでください(タップでON/OFF)。": "From the list below, pick the 4 heroes your joiners place on the left (tap to toggle).", "判定結果(選択中の4枠)": "Result (selected 4 slots)", "英雄を選ぶと判定が表示されます。": "Pick heroes to see the result.", "枠が決まったら、実際に与えるダメージを数値で試算してみましょう。": "Once the slots are set, estimate the actual damage you deal.", "🐻 熊狩ダメージ・シミュレーターで計算する": "🐻 Open the Bear Hunt Damage Simulator", "→ 兵士比率シミュレータ": "→ Troop Ratio Simulator", "→ ダメージが伸びない原因診断": "→ Damage Doctor", "→ 左英雄の仕組みを記事で読む": "→ Read the left-hero guide", "左英雄のルール早わかり": "Left-hero rules at a glance", "Q. 左端以外の英雄は効きますか?": "Q. Do heroes other than the leftmost work?", "乗り側では効きません。見られるのは左端の英雄の「第1遠征スキル」のみで、2人目・3人目の英雄や、英雄レベル・装備・星は熊へのダメージに影響しません(兵士はダメージに寄与します)。": "On the joiner side, no. Only the leftmost hero's first expedition skill is read; the 2nd/3rd heroes and hero level/gear/stars don't affect bear damage (troops do contribute).", "Q. 4枠はどう選ばれますか?": "Q. How are the 4 slots chosen?", "集結全体で採用されるバフは、参加者の中から最大4枠です。基本は先着順ですが、後からより高いスキルレベルの同種スキルが来ると上書きされます。Lv5を4人最初に乗せると枠が安定します。": "Up to 4 buff slots are taken from joiners. First-come by default, but a later same-type skill of higher level overwrites it. Sending four Lv5 members first stabilizes the slots.", "Q. なぜ種類をバラけさせると強いの?": "Q. Why is spreading skill types stronger?", "同じ種類のスキルは足し算、違う種類は掛け算で効くためです。与ダメ・攻撃・殺傷・確率系を散らすと、同じスキルレベルでも合計倍率が高くなります。": "Same-type skills add, different types multiply. Spreading DMG/ATK/Lethality/proc raises the total multiplier at the same skill level.", "ホーム": "Home", "> 左英雄チェッカー": "> Left-Hero Checker", "左英雄チェッカー": "Left-Hero Checker" };
+window.LH_TR = { "現在の世代(これ以降の英雄は表示しません)": "Current generation (heroes newer than this are hidden)", "下の一覧から、参加者4人が左端に置く英雄を選んでください(タップでON/OFF)。": "From the list below, pick the 4 heroes your joiners place on the left (tap to toggle).", "判定結果(選択中の4枠)": "Result (selected 4 slots)", "英雄を選ぶと判定が表示されます。": "Pick heroes to see the result.", "枠が決まったら、実際に与えるダメージを数値で試算してみましょう。": "Once the slots are set, estimate the actual damage you deal.", "🐻 熊狩ダメージ・シミュレーターで計算する": "🐻 Open the Bear Hunt Damage Simulator", "→ 兵士比率シミュレーター": "→ Troop Ratio Simulator", "→ ダメージが伸びない原因診断": "→ Damage Doctor", "→ 左英雄の仕組みを記事で読む": "→ Read the left-hero guide", "左英雄のルール早わかり": "Left-hero rules at a glance", "Q. 左端以外の英雄は効きますか?": "Q. Do heroes other than the leftmost work?", "乗り側では効きません。見られるのは左端の英雄の「第1遠征スキル」のみで、2人目・3人目の英雄や、英雄レベル・装備・星は熊へのダメージに影響しません(兵士はダメージに寄与します)。": "On the joiner side, no. Only the leftmost hero's first expedition skill is read; the 2nd/3rd heroes and hero level/gear/stars don't affect bear damage (troops do contribute).", "Q. 4枠はどう選ばれますか?": "Q. How are the 4 slots chosen?", "集結全体で採用されるバフは、参加者の中から最大4枠です。基本は先着順ですが、後からより高いスキルレベルの同種スキルが来ると上書きされます。Lv5を4人最初に乗せると枠が安定します。": "Up to 4 buff slots are taken from joiners. First-come by default, but a later same-type skill of higher level overwrites it. Sending four Lv5 members first stabilizes the slots.", "Q. なぜ種類をバラけさせると強いの?": "Q. Why is spreading skill types stronger?", "同じ種類のスキルは足し算、違う種類は掛け算で効くためです。与ダメ・攻撃・殺傷・確率系を散らすと、同じスキルレベルでも合計倍率が高くなります。": "Same-type skills add, different types multiply. Spreading DMG/ATK/Lethality/proc raises the total multiplier at the same skill level.", "ホーム": "Home", "> 左英雄チェッカー": "> Left-Hero Checker", "左英雄チェッカー": "Left-Hero Checker" };
 window.addEventListener('DOMContentLoaded', function() {
   if ((window.WOS_LANG || 'ja') !== 'en') return;
   document.getElementById('htmlroot').lang = 'en';

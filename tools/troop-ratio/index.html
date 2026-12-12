@@ -17,7 +17,7 @@
   gtag('config', 'G-Y8YMCVQDMG');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>熊狩り 兵士比率シミュレータ｜10:30:60・10:10:80・1:1:8を比較 | ホワサバ ツールラボ</title>
+<title>熊狩り 兵士比率シミュレーター｜10:30:60・10:10:80・1:1:8を比較 | ホワサバ ツールラボ</title>
 <meta name="description" content="ホワサバ熊狩り(Bear Hunt)の兵士比率を比較シミュレート。10:30:60・10:10:80・1:1:8など主要比率を、あなたの兵数で横並び比較。弓100%が落ちる理由も数値で確認。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
@@ -28,30 +28,32 @@
   .seg{display:inline-block;height:8px;border-radius:2px}
   .mini-leg{display:flex;gap:12px;font-size:11px;color:var(--muted);margin:6px 0 14px}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
 <link rel="apple-touch-icon" href="/favicon.png?v=85">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ホワサバ ツールラボ">
-<meta property="og:title" content="熊狩り 兵士比率シミュレータ｜10:30:60・10:10:80・1:1:8を比較 | ホワサバ ツールラボ">
+<meta property="og:title" content="熊狩り 兵士比率シミュレーター｜10:30:60・10:10:80・1:1:8を比較 | ホワサバ ツールラボ">
 <meta property="og:description" content="ホワサバ熊狩り(Bear Hunt)の兵士比率を比較シミュレート。10:30:60・10:10:80・1:1:8など主要比率を、あなたの兵数で横並び比較。弓100%が落ちる理由も数値で確認。">
 <meta property="og:url" content="https://whitesim-lab.com/tools/troop-ratio/">
-<meta property="og:image" content="https://whitesim-lab.com/favicon.png?v=85">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://whitesim-lab.com/assets/og/mixing.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://whitesim-lab.com/assets/og/mixing.jpg?v=1">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/tools/troop-ratio/"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/tools/troop-ratio/"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/tools/troop-ratio/">
 <link rel="canonical" href="https://whitesim-lab.com/tools/troop-ratio/">
 </head>
 <body>
 <div id="nav"></div>
 <div class="wrap wide">
-<div class="crumb"><a href="../../">ホーム</a> &gt; 兵士比率シミュレータ</div>
+<div class="crumb"><a href="../../">ホーム</a> &gt; 兵士比率シミュレーター</div>
 
-<h1>熊狩り <span class="acc">兵士比率シミュレータ</span></h1>
-<div id="updbox"></div>
+<h1>熊狩り <span class="acc">兵士比率シミュレーター</span></h1>
 <p class="lead">「10:30:60が良い」「いや弓100%だ」――比率の正解は<b>兵数とステータスで変わります</b>。あなたの数値で主要な比率を横並び比較し、どれが一番ダメージを出すかを判定します。</p>
-<figure class="kv"><img src="/assets/kv/mixing.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
-<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>盾:槍:弓の比率を変えたとき、熊狩りのダメージがどのくらい変わるかを、自分の兵数と兵種別ステータスで横並び比較できます。「弓100%が最強」が成り立たない理由も数値で確認できます。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>熊狩ダメージ・シミュレーターと同じモデルを使い、合計兵数を固定して比率ごとの期待ダメージを相対値で計算します。兵種ごとの特性と、盾または槍が0のときの目減りを反映しているため、前衛を削りすぎた構成は不利に出ます。絶対値ではなく比率どうしの差を見るためのツールです。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>合計兵数と、ゲーム内「ステータス」画面にある兵種別の攻撃力ボーナス%を入力し、比較したい比率をプリセットから選ぶか自分で追加します。グラフと表でいちばん高い比率が分かるので、その比率をシミュレーターで詳しく試算してください。</p></div></div></div></section>
 
 
 <div class="card">
@@ -92,9 +94,15 @@
 </div>
 
 <section class="tool-article" id="tool-article">
+<div class="tool-info">
+<figure class="kv"><img src="/assets/kv/mixing.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
+<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>盾:槍:弓の比率を変えたとき、熊狩りのダメージがどのくらい変わるかを、自分の兵数と兵種別ステータスで横並び比較できます。「弓100%が最強」が成り立たない理由も数値で確認できます。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>熊狩ダメージ・シミュレーターと同じモデルを使い、合計兵数を固定して比率ごとの期待ダメージを相対値で計算します。兵種ごとの特性と、盾または槍が0のときの目減りを反映しているため、前衛を削りすぎた構成は不利に出ます。絶対値ではなく比率どうしの差を見るためのツールです。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>合計兵数と、ゲーム内「ステータス」画面にある兵種別の攻撃力ボーナス%を入力し、比較したい比率をプリセットから選ぶか自分で追加します。グラフと表でいちばん高い比率が分かるので、その比率をシミュレーターで詳しく試算してください。</p></div></div></div></section>
+<div id="updbox"></div>
+</div>
+
 <div class="i18n-ja">
-<h2>兵士比率シミュレータとは</h2>
-<p class="ta-lead">熊狩りのダメージは、歩兵・槍兵・弓兵（射手）の<strong>「比率」</strong>で大きく変わります。本ツールは、<strong>10:30:60・10:10:80・1:1:8</strong> といった主要な比率を、あなたの実際の兵数に当てはめて<strong>横並びで比較</strong>できる非公式シミュレータです。「なんとなく弓100%」を卒業し、数値で最適比率を選べます。</p>
+<h2>兵士比率シミュレーターとは</h2>
+<p class="ta-lead">熊狩りのダメージは、歩兵・槍兵・弓兵（射手）の<strong>「比率」</strong>で大きく変わります。本ツールは、<strong>10:30:60・10:10:80・1:1:8</strong> といった主要な比率を、あなたの実際の兵数に当てはめて<strong>横並びで比較</strong>できる非公式シミュレーターです。「なんとなく弓100%」を卒業し、数値で最適比率を選べます。</p>
 
 <h2>使い方</h2>
 <ol>
@@ -219,7 +227,7 @@ window.addEventListener("DOMContentLoaded", function() {
   document.title = "Troop Ratio Simulator | Whiteout Tools Lab";
   if (q("h1")) q("h1").innerHTML = 'Bear Hunt <span class="acc">Troop Ratio Simulator</span>';
   if (q(".lead")) q(".lead").innerHTML = 'Is 10:30:60 right, or 100% marksman? The best ratio <b>depends on your troop count and stats</b>. Compare the major ratios with your own numbers and see which deals the most damage.';
-  var TR = { "ホーム": "Home", "比率別の予測ダメージ(相対比較)": "Predicted damage by ratio (relative)", "兵士比率シミュレータ": "Troop Ratio Simulator", "兵士の合計数": "Total troops", "盾兵 攻撃力ボーナス%": "Infantry attack bonus %", "槍兵 攻撃力ボーナス%": "Lancer attack bonus %", "弓兵 攻撃力ボーナス%": "Marksman attack bonus %", "※ 攻撃力はゲーム内「ステータス」画面の兵種別の値。殺傷力は本ツールでは攻撃力に比例とみなして簡易計算します(厳密な数値は熊狩シミュレーター本体をご利用ください)。": "* Attack values are the per-type figures from the in-game Stats screen. Lethality is approximated as proportional to attack here (for exact numbers, use the main Bear Hunt simulator).", "盾": "Inf", "槍": "Lan", "弓": "Mks", "⬆ 上の数値を変えると、バーがリアルタイムで伸び縮みします。自分のステータスでどの比率が伸びるか動かして確かめてください。": "⬆ Change the values above and the bars grow/shrink in real time. See which ratio wins for your stats.", "なぜ弓100%が最適にならないのか": "Why 100% marksman is not optimal", "兵士は増やした分ほどにはダメージが伸びないため、1兵種に全振りすると伸びしろが頭打ちになります。さらに公開検証では、盾・槍がゼロの編成にはダメージの目減り(ペナルティ)が確認されています。弓は対歩兵の特性で効率が高い一方、槍・盾を少量混ぜて分散させた方が合計で勝つケースが多い――これが「弓寄せだが全振りはしない」が定番になる理由です。": "Adding troops raises damage by less than the share you added, so all-in on one type plateaus. Public tests also show a penalty when infantry/lancer are zero. Marksman is efficient against infantry, but mixing in some lancer/infantry usually wins on total — which is why \"marksman-favored but not all-in\" is standard.", "→ 左英雄チェッカー": "→ Left-Hero Checker", "→ ダメージが伸びない原因診断": "→ Damage Doctor", "→ 兵士比率の考え方を記事で読む": "→ Read the troop-ratio guide", "英雄スキルや専用装備まで含めた正確なダメージは、本体シミュレーターで。": "For exact damage including hero skills and exclusive gear, use the main simulator.", "🐻 熊狩ダメージ・シミュレーターで詳細計算": "🐻 Detailed calculation in the Bear Hunt Simulator" };
+  var TR = { "ホーム": "Home", "比率別の予測ダメージ(相対比較)": "Predicted damage by ratio (relative)", "兵士比率シミュレーター": "Troop Ratio Simulator", "兵士の合計数": "Total troops", "盾兵 攻撃力ボーナス%": "Infantry attack bonus %", "槍兵 攻撃力ボーナス%": "Lancer attack bonus %", "弓兵 攻撃力ボーナス%": "Marksman attack bonus %", "※ 攻撃力はゲーム内「ステータス」画面の兵種別の値。殺傷力は本ツールでは攻撃力に比例とみなして簡易計算します(厳密な数値は熊狩シミュレーター本体をご利用ください)。": "* Attack values are the per-type figures from the in-game Stats screen. Lethality is approximated as proportional to attack here (for exact numbers, use the main Bear Hunt simulator).", "盾": "Inf", "槍": "Lan", "弓": "Mks", "⬆ 上の数値を変えると、バーがリアルタイムで伸び縮みします。自分のステータスでどの比率が伸びるか動かして確かめてください。": "⬆ Change the values above and the bars grow/shrink in real time. See which ratio wins for your stats.", "なぜ弓100%が最適にならないのか": "Why 100% marksman is not optimal", "兵士は増やした分ほどにはダメージが伸びないため、1兵種に全振りすると伸びしろが頭打ちになります。さらに公開検証では、盾・槍がゼロの編成にはダメージの目減り(ペナルティ)が確認されています。弓は対歩兵の特性で効率が高い一方、槍・盾を少量混ぜて分散させた方が合計で勝つケースが多い――これが「弓寄せだが全振りはしない」が定番になる理由です。": "Adding troops raises damage by less than the share you added, so all-in on one type plateaus. Public tests also show a penalty when infantry/lancer are zero. Marksman is efficient against infantry, but mixing in some lancer/infantry usually wins on total — which is why \"marksman-favored but not all-in\" is standard.", "→ 左英雄チェッカー": "→ Left-Hero Checker", "→ ダメージが伸びない原因診断": "→ Damage Doctor", "→ 兵士比率の考え方を記事で読む": "→ Read the troop-ratio guide", "英雄スキルや専用装備まで含めた正確なダメージは、本体シミュレーターで。": "For exact damage including hero skills and exclusive gear, use the main simulator.", "🐻 熊狩ダメージ・シミュレーターで詳細計算": "🐻 Detailed calculation in the Bear Hunt Simulator" };
 
   function tr(s) { var k = s.replace(/\s+/g, " ").trim(); return TR[k] != null ? s.replace(k, TR[k]) : s; }
   var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);

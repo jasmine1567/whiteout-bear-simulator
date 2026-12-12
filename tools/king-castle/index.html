@@ -20,6 +20,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://adservice.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; connect-src https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; object-src 'none'; base-uri 'none'">
 <title id="pgtitle">王城戦エリア配置管理ツール | ホワサバ ツールラボ</title>
 <meta name="description" id="pgdesc" content="ホワイトアウト・サバイバル王城戦(SvS)のエリア配置を計画する無料ツール。サーバー2分割・同盟エリア分割・都市配置を作って画像やXで共有できます。">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
@@ -146,7 +148,6 @@
     <span class="kc-sub">Castle Battle — Area Planner</span>
   </header>
   <p class="kc-intro" id="t-intro">サーバー(SvS)の2分割、同盟エリアの分割、都市配置を計画して、画像やXで共有できます。中心の太陽城(6×6)は設置不可エリアです。</p>
-<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>王城戦（SvS）で、王城周辺のマス目をサーバーエリア・同盟エリアに分け、各同盟や主要メンバーの都市配置を計画して、一枚の地図として共有できます。「どこに誰が入るか」を開戦前に全員で確認するためのツールです。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>王城を中心としたマス目を、辺に沿った直線で自動分割する仕組みです。青＝自サーバー／赤＝敵サーバーの塗り分け、同盟エリアの分割数の指定、1マス＝1都市の登録という3段階で整理します。中心6×6（太陽城）は設置不可として扱います。ゲーム内の座標そのものではなく、配置の相対関係を共有するための図です。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>モード1でサーバーエリアを塗り分け、モード2で同盟ごとの担当範囲を決め、モード3で都市を登録します。完成した配置は画像として保存し、同盟チャットやXに貼って共有してください。スマホでもマスをタップして操作できます。</p></div></div></div></section>
 
 
   <div class="kc-modes" id="kcModes">
@@ -257,6 +258,10 @@
 
 
 <section class="tool-article" id="tool-article">
+<div class="tool-info">
+<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>王城戦（SvS）で、王城周辺のマス目をサーバーエリア・同盟エリアに分け、各同盟や主要メンバーの都市配置を計画して、一枚の地図として共有できます。「どこに誰が入るか」を開戦前に全員で確認するためのツールです。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>王城を中心としたマス目を、辺に沿った直線で自動分割する仕組みです。青＝自サーバー／赤＝敵サーバーの塗り分け、同盟エリアの分割数の指定、1マス＝1都市の登録という3段階で整理します。中心6×6（太陽城）は設置不可として扱います。ゲーム内の座標そのものではなく、配置の相対関係を共有するための図です。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>モード1でサーバーエリアを塗り分け、モード2で同盟ごとの担当範囲を決め、モード3で都市を登録します。完成した配置は画像として保存し、同盟チャットやXに貼って共有してください。スマホでもマスをタップして操作できます。</p></div></div></div></section>
+</div>
+
 <div class="i18n-ja">
 <h2>王城戦エリア配置管理ツールとは</h2>
 <p class="ta-lead">王城戦（SvS / Castle Battle）は、サーバー同士がエリアを取り合う大型イベントです。勝つには、<strong>サーバーの2分割・同盟ごとのエリア分担・各都市の配置</strong>を事前にすり合わせておくことが重要になります。本ツールは、その<strong>配置プランを地図上で作成し、画像やXで共有</strong>できる無料の作戦ボードです。中心の太陽城（6×6）は設置不可エリアとして最初から考慮されています。</p>

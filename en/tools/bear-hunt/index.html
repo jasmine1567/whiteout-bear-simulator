@@ -355,6 +355,8 @@ Object.assign(window.WOS_TR, {
   });
 })();
 </script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
@@ -680,10 +682,6 @@ Object.assign(window.WOS_TR, {
     <button class="ghost" id="guideToggle"><svg class="ic"><use href="#ic-help"></use></svg> あそびかた</button>
   </div>
 </header>
-<p class="toolintro">本ツールは『ホワイトアウト・サバイバル』の熊狩行動(Bear Hunt)で、集結1回あたりのダメージポイントを
-推定する無料シミュレーターです。仕組みを詳しく知りたい方は<a href="../../guides/bear-hunt-guide.html">熊狩攻略ガイド</a>、
-入力方法に迷ったら<a href="../../guides/how-to-use.html">使い方ページ</a>をご覧ください。</p>
-<section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>Enter your three rally-leader heroes, the four joiners' left heroes, troop ratio and stats to estimate the damage points of one Bear Hunt rally. Besides the expected value you get the min–max range from probability skills and a ranking of which upgrade raises damage the most.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>The tool evaluates your formation-screen stats, leader and joiner hero skills, exclusive gear, and troop mix and count together to estimate damage per rally. The numbers are tuned from the operator's own in-game measurements and public information. Enter a measured result and it calibrates itself to your account.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>STEP 1: generation and leader heroes. STEP 2: attack % / lethality % from the formation screen. STEP 3: joiners' left heroes. STEP 4: troop count and ratio. Results update on the right in real time; enter a real rally result in the calibration box for better accuracy.</p></div></div></div></section>
 
 
 <div class="guide" id="guide" style="display:none">
@@ -1016,6 +1014,13 @@ Object.assign(window.WOS_TR, {
 
 
 <section class="tool-article" id="tool-article">
+<div class="tool-info">
+<p class="toolintro">本ツールは『ホワイトアウト・サバイバル』の熊狩行動(Bear Hunt)で、集結1回あたりのダメージポイントを
+推定する無料シミュレーターです。仕組みを詳しく知りたい方は<a href="../../guides/bear-hunt-guide.html">熊狩攻略ガイド</a>、
+入力方法に迷ったら<a href="../../guides/how-to-use.html">使い方ページ</a>をご覧ください。</p>
+<section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>Enter your three rally-leader heroes, the four joiners' left heroes, troop ratio and stats to estimate the damage points of one Bear Hunt rally. Besides the expected value you get the min–max range from probability skills and a ranking of which upgrade raises damage the most.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>The tool evaluates your formation-screen stats, leader and joiner hero skills, exclusive gear, and troop mix and count together to estimate damage per rally. The numbers are tuned from the operator's own in-game measurements and public information. Enter a measured result and it calibrates itself to your account.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>STEP 1: generation and leader heroes. STEP 2: attack % / lethality % from the formation screen. STEP 3: joiners' left heroes. STEP 4: troop count and ratio. Results update on the right in real time; enter a real rally result in the calibration box for better accuracy.</p></div></div></div></section>
+</div>
+
 
 <div class="i18n-en">
 <h2>What is the Bear Hunt Damage Simulator?</h2>
@@ -2581,5 +2586,6 @@ try {
 <script src="/assets/bear-viz.js?v=150"></script>
 <script src="/assets/bear-pos.js?v=150"></script>
 <script src="/assets/usage.js?v=150"></script>
+<script src="/assets/bear-prev.js?v=153"></script>
 </body>
 </html>

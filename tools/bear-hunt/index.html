@@ -20,7 +20,7 @@
 <!-- セキュリティ: CSP(外部読込・通信・埋込を全面禁止 / 静的1ファイル構成) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://adservice.google.com https://www.googletagmanager.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com; connect-src https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com https://api.whitesim-lab.com https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>熊狩ダメージ・シミュレーター | ホワイトアウト・サバイバル</title>
+<title>【ホワサバ】熊狩ダメージ・シミュレーター｜集結ダメージを計算 | ホワサバ ツールラボ</title>
 <meta name="description" content="ホワイトアウトサバイバルの熊狩行動(Bear Hunt)のダメージポイントを試算できる非公式シミュレーター。英雄・兵種・専用装備・シリル天賦に対応。">
 <!-- OGP / SNSカード -->
 <meta property="og:type" content="website">
@@ -355,13 +355,15 @@ Object.assign(window.WOS_TR, {
   });
 })();
 </script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
 <link rel="shortcut icon" href="/favicon.ico?v=85">
 <link rel="apple-touch-icon" href="/favicon.png?v=85">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ホワサバ ツールラボ">
-<meta property="og:title" content="熊狩ダメージ・シミュレーター | ホワイトアウト・サバイバル">
+<meta property="og:title" content="【ホワサバ】熊狩ダメージ・シミュレーター｜集結ダメージを計算 | ホワサバ ツールラボ">
 <meta property="og:description" content="ホワイトアウトサバイバルの熊狩行動(Bear Hunt)のダメージポイントを試算できる非公式シミュレーター。英雄・兵種・専用装備・シリル天賦に対応。">
 <meta property="og:url" content="https://whitesim-lab.com/tools/bear-hunt/">
 <meta property="og:image" content="https://whitesim-lab.com/assets/og-bear-hunt.png">
@@ -680,10 +682,6 @@ Object.assign(window.WOS_TR, {
     <button class="ghost" id="guideToggle"><svg class="ic"><use href="#ic-help"></use></svg> あそびかた</button>
   </div>
 </header>
-<p class="toolintro">本ツールは『ホワイトアウト・サバイバル』の熊狩行動(Bear Hunt)で、集結1回あたりのダメージポイントを
-推定する無料シミュレーターです。仕組みを詳しく知りたい方は<a href="../../guides/bear-hunt-guide.html">熊狩攻略ガイド</a>、
-入力方法に迷ったら<a href="../../guides/how-to-use.html">使い方ページ</a>をご覧ください。</p>
-<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>集結主の英雄3人と参加者の左英雄4人、兵士比率、ステータスを入力すると、熊狩行動の集結1回あたりのダメージポイントを推定します。期待値に加えて、確率スキルによる最低〜最高の幅と「次に何を強化すると何%伸びるか」の順位も分かります。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>編成画面のステータス、集結主と参加者の英雄スキル、専用装備、兵種の比率と数をまとめて評価し、集結1回のダメージを推定します。数値は運営者の実プレイでの実測と公開情報をもとに調整しています。自分の実測値を入力すると自動で補正され、自分の環境に合った推定になります。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>STEP1で世代と集結主の英雄、STEP2で編成画面の攻撃%・殺傷%、STEP3で参加者の左英雄、STEP4で兵数と比率を入力すると、右側に結果がリアルタイムで表示されます。実際のダメージが分かる場合は「実測キャリブレーション」に入力すると精度が上がります。</p></div></div></div></section>
 
 
 <div class="guide" id="guide" style="display:none">
@@ -1016,6 +1014,13 @@ Object.assign(window.WOS_TR, {
 
 
 <section class="tool-article" id="tool-article">
+<div class="tool-info">
+<p class="toolintro">本ツールは『ホワイトアウト・サバイバル』の熊狩行動(Bear Hunt)で、集結1回あたりのダメージポイントを
+推定する無料シミュレーターです。仕組みを詳しく知りたい方は<a href="../../guides/bear-hunt-guide.html">熊狩攻略ガイド</a>、
+入力方法に迷ったら<a href="../../guides/how-to-use.html">使い方ページ</a>をご覧ください。</p>
+<section class="tool-about" id="tool-about"><div class="i18n-ja"><div class="tab-head"><h2>このツールについて</h2><a href="#tool-article">詳しい解説・FAQを見る<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>このツールで分かること</h3><p>集結主の英雄3人と参加者の左英雄4人、兵士比率、ステータスを入力すると、熊狩行動の集結1回あたりのダメージポイントを推定します。期待値に加えて、確率スキルによる最低〜最高の幅と「次に何を強化すると何%伸びるか」の順位も分かります。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>計算・判定の考え方</h3><p>編成画面のステータス、集結主と参加者の英雄スキル、専用装備、兵種の比率と数をまとめて評価し、集結1回のダメージを推定します。数値は運営者の実プレイでの実測と公開情報をもとに調整しています。自分の実測値を入力すると自動で補正され、自分の環境に合った推定になります。</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>使い方</h3><p>STEP1で世代と集結主の英雄、STEP2で編成画面の攻撃%・殺傷%、STEP3で参加者の左英雄、STEP4で兵数と比率を入力すると、右側に結果がリアルタイムで表示されます。実際のダメージが分かる場合は「実測キャリブレーション」に入力すると精度が上がります。</p></div></div></div></section>
+</div>
+
 <div class="i18n-ja">
 <h2>熊狩ダメージ・シミュレーターとは</h2>
 <p class="ta-lead">ホワイトアウトサバイバルの<strong>熊狩り（Bear Hunt）</strong>は、同盟全員で巨大な熊に集結し、与えたダメージの合計を競うイベントです。最終的なダメージは「どの英雄を、どの兵種・比率で、どんな専用装備や天賦と組み合わせて出すか」で大きく変わります。本ツールは、課金や実際の集結を待たずに、<strong>編成を変えたときのダメージの伸びを事前に試算する非公式シミュレーター</strong>です。</p>
@@ -1024,7 +1029,7 @@ Object.assign(window.WOS_TR, {
 <h2>使い方（3ステップ）</h2>
 <ol>
   <li><strong>英雄を選ぶ</strong>：集結主（左）と乗り手側の英雄枠を選択します。世代やスキルによって乗りで効く・効かないが変わるため、迷ったら後述の「左英雄チェッカー」と併用してください。</li>
-  <li><strong>兵種と比率を入力</strong>：歩兵・槍兵・弓兵（射手）の比率を入れます。10:30:60 などの代表的な比率は「兵士比率シミュレータ」で横並び比較できます。</li>
+  <li><strong>兵種と比率を入力</strong>：歩兵・槍兵・弓兵（射手）の比率を入れます。10:30:60 などの代表的な比率は「兵士比率シミュレーター」で横並び比較できます。</li>
   <li><strong>専用装備・シリル天賦などを設定</strong>：保有状況に合わせてオン/オフし、試算ボタンでダメージポイントの目安を表示します。</li>
 </ol>
 
@@ -1051,7 +1056,7 @@ Object.assign(window.WOS_TR, {
 
 <h2>関連ツール・ガイド</h2>
 <div class="ta-links">
-  <a href="../troop-ratio/">兵士比率シミュレータ</a>
+  <a href="../troop-ratio/">兵士比率シミュレーター</a>
   <a href="../left-hero/">左英雄チェッカー</a>
   <a href="../damage-doctor/">ダメージが伸びない原因診断</a>
   <a href="../../guides/bear-hunt-guide.html">熊狩り攻略ガイド</a>
@@ -2587,5 +2592,6 @@ try {
 <script src="/assets/bear-viz.js?v=150"></script>
 <script src="/assets/bear-pos.js?v=150"></script>
 <script src="/assets/usage.js?v=150"></script>
+<script src="/assets/bear-prev.js?v=153"></script>
 </body>
 </html>

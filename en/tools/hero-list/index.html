@@ -19,9 +19,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#14161f">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85"><link rel="icon" type="image/png" href="/favicon.png?v=85"><link rel="shortcut icon" href="/favicon.ico?v=85"><link rel="apple-touch-icon" href="/favicon.png?v=85">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ホワサバ ツールラボ">
-<meta property="og:title" content="Hero Database: all 65 Whiteout Survival heroes by generation, class and role | Whiteout Tools Lab"><meta property="og:url" content="https://whitesim-lab.com/en/tools/hero-list/"><meta property="og:image" content="https://whitesim-lab.com/favicon.png?v=85"><meta name="twitter:card" content="summary">
+<meta property="og:title" content="Hero Database: all 65 Whiteout Survival heroes by generation, class and role | Whiteout Tools Lab"><meta property="og:url" content="https://whitesim-lab.com/en/tools/hero-list/"><meta property="og:image" content="https://whitesim-lab.com/assets/og/heroes.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://whitesim-lab.com/assets/og/heroes.jpg?v=1"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/tools/hero-list/"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/tools/hero-list/"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/tools/hero-list/">
 <link rel="canonical" href="https://whitesim-lab.com/en/tools/hero-list/">
 <style>
@@ -121,9 +126,6 @@
 <div class="wrap wide hl-wrap">
 <div class="crumb"><a href="../../"><span class="i18n-en-inline">Home</span></a> &gt; <span class="i18n-en-inline">Hero Database</span></div>
 <h1 style="font-size:23px;margin:6px 0 4px"><span class="i18n-en-inline">Hero Database — Bear Hunt &amp; PvP</span> <span class="acc"><span class="i18n-en-inline">All 62</span></span></h1>
-<figure class="kv"><img src="/assets/kv/heroes.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
-<p class="hl-intro"><span class="i18n-en-inline">A database of all <strong>62 Whiteout Survival heroes</strong> by generation, class, rarity and <strong>role (rally leader / joiner / exclusive gear / growth)</strong>. See rally-leader skill, joiner skill, exclusive gear, plus skill loadout by rarity and which troop they buff. Useful for <strong>Bear Hunt and PvP</strong> team planning alike.</span></p>
-<section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>Browse all 65 Whiteout Survival heroes filtered by generation, troop type, rarity and role, with the expedition skills and exclusive-gear effects that matter in Bear Hunt and PvP. Badges show whether a hero's exclusive gear is for rallies or defense, so you can check before investing.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>Built on the hero master data shared with the Bear Hunt simulator (normalised from the official wiki, official timeline and strategy sites), it separates exploration skills from expedition skills. Because joiners only contribute the leftmost hero's first expedition skill, the 'rally leader' and 'joiner' role tags follow that rule.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>Use the filters at the top (generation, troop type, rarity, exclusive gear, role) to narrow the list; each card shows the hero's expedition skills and gear effects. Star a hero to keep it in your favourites. When building a Bear Hunt team, test leader candidates in the simulator and joiner candidates in the Left-Hero Checker.</p></div></div></div></section>
 
 <div class="hl-stats">
   <span class="hl-stat"><b>65</b><span class="i18n-en-inline">heroes</span></span>
@@ -1291,6 +1293,12 @@
   <p style="margin:0;font-size:13.5px;line-height:1.7"><span class="i18n-en-inline">Use the <strong>★ button to favorite</strong> heroes (saved on your device); filter by "★ Favorites" above. We plan to grow this into <strong>popularity rankings and per-generation / per-use-case picks</strong>.</span></p>
 </div>
 <section class="tool-article" id="tool-article" style="max-width:none">
+<div class="tool-info">
+<figure class="kv"><img src="/assets/kv/heroes.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
+<p class="hl-intro"><span class="i18n-en-inline">A database of all <strong>62 Whiteout Survival heroes</strong> by generation, class, rarity and <strong>role (rally leader / joiner / exclusive gear / growth)</strong>. See rally-leader skill, joiner skill, exclusive gear, plus skill loadout by rarity and which troop they buff. Useful for <strong>Bear Hunt and PvP</strong> team planning alike.</span></p>
+<section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>Browse all 65 Whiteout Survival heroes filtered by generation, troop type, rarity and role, with the expedition skills and exclusive-gear effects that matter in Bear Hunt and PvP. Badges show whether a hero's exclusive gear is for rallies or defense, so you can check before investing.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>Built on the hero master data shared with the Bear Hunt simulator (normalised from the official wiki, official timeline and strategy sites), it separates exploration skills from expedition skills. Because joiners only contribute the leftmost hero's first expedition skill, the 'rally leader' and 'joiner' role tags follow that rule.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>Use the filters at the top (generation, troop type, rarity, exclusive gear, role) to narrow the list; each card shows the hero's expedition skills and gear effects. Star a hero to keep it in your favourites. When building a Bear Hunt team, test leader candidates in the simulator and joiner candidates in the Left-Hero Checker.</p></div></div></div></section>
+</div>
+
 
 <div class="i18n-en">
   <h2>How to read this database</h2>

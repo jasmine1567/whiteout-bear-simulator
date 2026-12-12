@@ -668,3 +668,63 @@ h2>.faq-pic{flex:none;width:44px;height:44px;border-radius:50%;background:#dcebe
 html{scroll-padding-top:calc(var(--navh,60px) + 10px)}
 @media(prefers-reduced-motion:reduce){#nav{transition:none}}
 @media print{#nav{position:static}}
+
+/* ===== v152: ツールを先に・読みやすさ =====
+   ツールページの説明（.tool-info）は「詳しい解説」の先頭に移した（_build_polish.py）。 */
+.tool-info{margin:0 0 26px}
+.tool-info .kv{margin:0 0 16px}
+.tool-info .tool-about .tab-head a{display:none}
+.tool-info .tool-about .tab-head h2{font-size:15px;margin:0;padding:0;border:0}
+.tool-info .tool-about h3{color:#1d2233}
+.tool-info .updbox{margin:0 0 10px}
+.tool-info .wos-byline{margin:0 0 4px}
+.cy-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* スマホ: 読む文章は12px以上、押す部品は40px前後に（小さな札・図の中の文字は対象外） */
+@media(max-width:760px){
+  .note,.crumb,.updbox,.vizbox .cap,.wos-media .cap,.cap,.statcard .lbl,.cat-head .cat-desc,.cat-item .ci-desc,.tool-tile .tt-desc,.tool-tile .tt-go,
+  .hf-badge,.hf-feat,.hm-eyebrow,.hm-stats span,.hm-card-sub,.hm-chip,.hm-kicker,.hm-fchips i,.hm-gen small,.hcard .hs,.wos-src-note,.wos-acc-in,
+  footer.sitefoot .foot-links a,footer.sitefoot .foot-gens a,footer.sitefoot .foot-note,footer.sitefoot .foot-copy,
+  .chip,.eyebrow,.acq,.gc-verdict,.gen-card .gc-n,.gen-card .gc-row b,.step .hint,.stp small,.tier-pick label small,.tier-picker .tp-btn .tp-d,.showing .sh-hint,
+  .hero-card .hc-wiki,.rv-head time,.rv-foot,.rv-more,.rv-report,.gf-kicker,.gf-row b,.next-box .nb-tier,
+  .author,.guide .gnote,.legend,.slot .sskill,.slot .empty-label,.gearrow,.picker .phint,.pgroup .ptitle,.pitem .pn,.pitem .ps,.result .rlabel,.result .rsub,.result .mrow,
+  .range-box .rb-title,.bar-line .bl-head,.formula,.troop-box .sublabel,.troop-box label,.rp-t,.rp-legend,.rp-lt,section.card h2 small,#footerArea,
+  .hl-row .lab,.hc-en,.hc-badges span,.hc-gbuff .gbsub,.gb-note,.hc-meta,.hc-skills dt small,.kit-head,.kit-head small,.kit-n,
+  .hu-meta span,.hu-lb,.hu-leg,.hu-note,.hu-pod .pd,.cy-src,.cy-hero li small,.mini-leg,.fd-step,.fd-hint,.kc-note,.kc-panel h2 .hint,.rtrait,.barwrap .bl{font-size:12px!important}
+  .toc a{padding:9px 13px}
+  .hm-gen{min-height:40px}
+  .gen-select,#curGen{min-height:42px;font-size:16px}
+  .hero-fav{padding:10px!important;top:1px!important;right:1px!important}
+  .slot .clear{padding:9px 11px!important;top:0!important;left:0!important}
+  .hero-card .hc-wiki{display:inline-block;padding:8px 0}
+}
+
+/* ===== v153: トップページの整理・フッターの折りたたみ ===== */
+.hm-feat.one{grid-template-columns:1fr;margin-bottom:6px}
+.hm-tgroup{font-size:12.5px;font-weight:800;color:#6b7385;margin:20px 2px 8px;letter-spacing:.04em}
+.hm-tlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hm-trow{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 14px;background:#fff;border:1px solid #e8eaf0;border-radius:14px;text-decoration:none;color:var(--text);transition:border-color .15s}
+.hm-trow:hover{border-color:#ffc9a8}
+.hm-trico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#fff3ea;color:#e85d12}
+.hm-trico .ms{width:21px;height:21px}
+.hm-trtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hm-trtx b{font-size:14.5px;line-height:1.4;font-weight:700}
+.hm-trtx small{font-size:12px;color:#6b7385;line-height:1.45}
+.hm-trgo{flex:none;display:inline-grid;color:#c3c8d6}
+.hm-trgo .ms{width:18px;height:18px}
+.hm-more{margin-top:10px}
+.hm-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;min-height:46px;border:1px dashed #d5d9e4;border-radius:14px;font-weight:700;font-size:13.5px;color:#e85d12;background:#fff}
+.hm-more>summary::-webkit-details-marker{display:none}
+.hm-more[open]>summary{margin-bottom:10px}
+footer.sitefoot .foot-tg{display:none}
+@media(max-width:700px){
+  .hm-tlist{grid-template-columns:1fr}
+  footer.sitefoot .foot-h{display:flex;align-items:center}
+  footer.sitefoot .foot-tg{display:inline-grid;place-items:center;margin-left:auto;width:44px;height:40px;border:0;background:none;color:#6b7385;cursor:pointer}
+  footer.sitefoot .foot-tg .ms{width:22px;height:22px;transition:transform .15s}
+  footer.sitefoot .foot-col.open .foot-tg .ms{transform:rotate(180deg)}
+  footer.sitefoot .foot-col:not(.open)>a,footer.sitefoot .foot-col:not(.open)>.foot-gens{display:none}
+  footer.sitefoot .foot-col{border-bottom:1px solid var(--line)}
+}
+/* メニューは後から描かれるので、高さを先に確保して本文が下にずれないようにする */
+#nav{min-height:59px}
+@media(min-width:900px){#nav{min-height:63px}}
