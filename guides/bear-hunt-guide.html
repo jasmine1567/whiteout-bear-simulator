@@ -9,14 +9,14 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   // Consent Mode v2: 既定は許可、EEA/英国/スイスのみ同意取得まで拒否(CMPがupdateで上書き)
-  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
   gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'G-Y8YMCVQDMG');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="pgtitle">熊狩行動のダメージの仕組みを徹底解説 | ホワサバ ツールラボ</title><meta name="description" id="pgdesc" content="ホワサバ熊狩行動のダメージの仕組みを徹底解説。兵力・集結主・参加者4枠・兵種比率・シリル・専用装備までの総合ガイド。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://docs.google.com https://platform.twitter.com https://syndication.twitter.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com https://platform.twitter.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://docs.google.com https://platform.twitter.com https://syndication.twitter.com https://www.youtube-nocookie.com https://pagead2.googlesyndication.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <style>
   /* 公式動画埋め込み(YouTube公式の埋め込み機能) */
@@ -39,6 +39,8 @@
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/guides/bear-hunt-guide.html"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/guides/bear-hunt-guide.html"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/guides/bear-hunt-guide.html">
 <link rel="canonical" href="https://whitesim-lab.com/guides/bear-hunt-guide.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"熊狩行動のダメージの仕組みを徹底解説","description":"ホワサバ熊狩行動のダメージの仕組みを徹底解説。兵力・集結主・参加者4枠・兵種比率・シリル・専用装備までの総合ガイド。","image":"https://whitesim-lab.com/favicon.png?v=85","author":{"@type":"Organization","name":"ホワサバ ツールラボ"},"publisher":{"@type":"Organization","name":"ホワサバ ツールラボ","logo":{"@type":"ImageObject","url":"https://whitesim-lab.com/favicon.png?v=85"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://whitesim-lab.com/guides/bear-hunt-guide.html"},"inLanguage":"ja"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://whitesim-lab.com/"},{"@type":"ListItem","position":2,"name":"攻略記事","item":"https://whitesim-lab.com/#read"},{"@type":"ListItem","position":3,"name":"熊狩行動のダメージの仕組みを徹底解説","item":"https://whitesim-lab.com/guides/bear-hunt-guide.html"}]}</script>
+
+<!--ads:head--><style>.ad-slot{clear:both;margin:48px auto;padding:0;text-align:center;max-width:100%}.ad-slot .ad-label{display:block;margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.04em;color:#8a90a2}.ad-slot ins.adsbygoogle{display:block;width:100%;max-width:336px;height:280px;margin:0 auto}.ad-slot:has(ins[data-ad-status=unfilled]){display:none}@media print{.ad-slot{display:none}}</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4593324513914979" crossorigin="anonymous"></script><script>(function(){function go(){var l=document.querySelectorAll('.ad-slot ins.adsbygoogle'),i;function fill(e){if(e.getAttribute('data-wos-ad'))return;e.setAttribute('data-wos-ad','1');try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(_){}}if(!('IntersectionObserver' in window)){for(i=0;i<l.length;i++)fill(l[i]);return;}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){o.unobserve(x.target);fill(x.target);}});},{rootMargin:'600px 0px'});for(i=0;i<l.length;i++)o.observe(l[i]);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script><!--/ads:head-->
 </head><body>
 <div id="nav"></div><div class="wrap"><div class="crumb" id="crumb"></div>
 <div id="updbox"></div>
@@ -74,6 +76,8 @@
 <h2>参加者スキル「4枠」の正しい理解</h2>
 <p>もっとも誤解が多いのがここです。集結に参加する側は、編成の左端(1人目)に置いた英雄の「第1遠征スキル」だけが集結全体へのバフ候補になります。英雄のレベルや星は関係なく、見られるのはスキルレベルのみです。採用枠は4つで、基本は先着順、ただし後から参加した人のスキルレベルが採用済みのものより高い場合のみ入れ替わります。</p>
 <p>もう一つ重要なのは合成のされ方です。同じ種類のスキルは「足し算」、違う種類のスキルは「かけ算」で効きます。たとえば「全軍与ダメ+25%」を4人並べると合計+100%(2.0倍)ですが、「与ダメ+25%×2人」と「攻撃+25%×2人」に分けると1.5×1.5=2.25倍となり、同じスキルレベルでも約12%高くなります。与ダメ系・攻撃系・殺傷系・敵被ダメ系・確率系をバラけさせるのが理論上の最適です。</p>
+
+<!--ads:slot--><aside class="ad-slot" aria-label="スポンサーリンク"><span class="ad-label">スポンサーリンク</span><ins class="adsbygoogle" data-ad-client="ca-pub-4593324513914979" data-ad-slot="9442521844"></ins></aside><!--/ads:slot-->
 <h2>兵種比率はどう決めるべきか</h2>
 <p>熊は反撃しないため、本来は耐久役の盾兵は不要に思えます。しかし「弓兵100%」はバランス編成より約2割ダメージが落ちるとされており(攻略サイトの<a href="https://altema.jp/whiteoutsurvival/kumakari" target="_blank" rel="noopener noreferrer">アルテマの編成記事</a>にも「100%編成は60%比率より約2割低下」と同趣旨の記載があります)、盾・槍を少量混ぜた方が伸びます。定番は盾10:槍30:弓60で、弓兵が足りない場合は槍兵に寄せる形が無難です。当サイトのシミュレーターは、この実測傾向(兵種ゼロのペナルティ)をモデルに組み込んでいます。</p>
 <table>
@@ -115,7 +119,9 @@
 <dt>Q. スキルレベル5未満でも参加バフ枠に入れますか?</dt>
 <dd>A. 入れますが、後からより高いスキルレベルの参加者が来ると枠を奪われます。同盟で枠を固定したい場合は、Lv5のメンバー4人を最初に乗せるのが確実です。</dd>
 </dl></div>
-<div class="relbar" id="relbar"></div></div><nav class="relposts" aria-label="関連記事"><h2 class="relposts-h">Related articles</h2><ul><li><a href="troop-ratio.html">What's the right troop ratio?</a></li><li><a href="leader-formation.html">Rally leader: recommended formations & heroes</a></li><li><a href="damage-not-growing.html">Why your damage isn't growing, and fixes</a></li><li><a href="cyril-talent.html">How strong is Cyril? Talent tested in numbers</a></li></ul></nav>
+<div class="relbar" id="relbar"></div></div>
+<!--ads:slot--><aside class="ad-slot" aria-label="スポンサーリンク"><span class="ad-label">スポンサーリンク</span><ins class="adsbygoogle" data-ad-client="ca-pub-4593324513914979" data-ad-slot="2469598585"></ins></aside><!--/ads:slot-->
+<nav class="relposts" aria-label="関連記事"><h2 class="relposts-h">Related articles</h2><ul><li><a href="troop-ratio.html">What's the right troop ratio?</a></li><li><a href="leader-formation.html">Rally leader: recommended formations & heroes</a></li><li><a href="damage-not-growing.html">Why your damage isn't growing, and fixes</a></li><li><a href="cyril-talent.html">How strong is Cyril? Talent tested in numbers</a></li></ul></nav>
 <div id="foot"></div>
 <script src="/assets/config.js?v=96"></script><script src="/assets/toolkit.js?v=146"></script>
 <script>(function(){var EN=(window.WOS_LANG==="en");

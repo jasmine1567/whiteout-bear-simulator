@@ -271,10 +271,10 @@
     var d = B + '/';
     var f = EN ? {
       desc:"Free, unofficial calculators and guides for Whiteout Survival's Bear Hunt — built and verified by an active player on Server 1567.",
-      note:"This is a fan-made, unofficial strategy site. Whiteout Survival is a trademark of Century Games; this site is not affiliated with the developer or operator. In-game images are © Century Games and are used on this non-commercial fan site, which carries no ads."
+      note:"This is a fan-made, unofficial strategy site. Whiteout Survival is a trademark of Century Games; this site is not affiliated with the developer or operator. In-game images are © Century Games. This site shows Google AdSense ads to help cover its running costs."
     } : {
       desc:"ホワイトアウト・サバイバルの熊狩りを中心に、無料で使える計算ツールと攻略記事を公開しています。1567サーバーで実際にプレイしながら検証しています。",
-      note:"本サイトはファンメイドの非公式攻略サイトです。Whiteout Survival は Century Games の商標であり、当サイトは開発元・運営元とは一切関係ありません。ゲーム内画像の権利は Century Games に帰属し、広告を掲載しない非営利のファンサイトとして利用しています。"
+      note:"本サイトはファンメイドの非公式攻略サイトです。Whiteout Survival は Century Games の商標であり、当サイトは開発元・運営元とは一切関係ありません。ゲーム内画像の権利は Century Games に帰属します。当サイトは運営費にあてるため、Google AdSense の広告を掲載しています。"
     };
     var cols = MENU.map(function(c){
       var links = '';
@@ -542,7 +542,7 @@
           ?'Per site policy we distinguish official info, strategy sites, community voices and our own research. External content belongs to its authors.'
           :'当サイトの方針として、公式情報・攻略サイト・コミュニティの声・当サイト検証を区別して表記しています。外部リンクの内容は各著作者に帰属します。')+'</p></div>';
       var rel=document.querySelector('.relposts');
-      if(rel && rel.parentNode) rel.parentNode.insertBefore(box, rel);
+      if(rel && rel.parentNode){ var adp=rel.previousElementSibling; rel.parentNode.insertBefore(box, (adp && /(^| )ad-slot( |$)/.test(adp.className||''))?adp:rel); } /* 出典は広告枠の前に置く */
       else{ var w=document.querySelector('div.wrap'); if(w) w.appendChild(box); }
     }
     if(document.readyState!=='loading') run(); else document.addEventListener('DOMContentLoaded',run);

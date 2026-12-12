@@ -9,14 +9,14 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   // Consent Mode v2: 既定は許可、EEA/英国/スイスのみ同意取得まで拒否(CMPがupdateで上書き)
-  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
   gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'G-Y8YMCVQDMG');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title id="pgtitle">Cyrille deep-dive: every skill and upgrade priority | Whiteout Tools Lab</title><meta name="description" id="pgdesc" content="Everything about the expert Cyrille in Whiteout Survival: all skills from the official wiki, how the +30% Bear Hunt talent works, and which skills to level first.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://docs.google.com https://platform.twitter.com https://syndication.twitter.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com https://platform.twitter.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://docs.google.com https://platform.twitter.com https://syndication.twitter.com https://pagead2.googlesyndication.com https://*.adtrafficquality.google https://*.googleadservices.com https://*.gstatic.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=85">
 <link rel="icon" type="image/png" href="/favicon.png?v=85">
@@ -63,6 +63,8 @@
 .cy-hero li small{display:block;font-weight:500;font-size:10.5px;opacity:.9}
 @media(max-width:600px){.cy-hero{flex-direction:column;gap:0}.cy-hero>img{width:100%;height:210px;object-position:50% 12%}.cy-hero .cy-h-b{padding:14px}}
 </style>
+
+<!--ads:head--><style>.ad-slot{clear:both;margin:48px auto;padding:0;text-align:center;max-width:100%}.ad-slot .ad-label{display:block;margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.04em;color:#8a90a2}.ad-slot ins.adsbygoogle{display:block;width:100%;max-width:336px;height:280px;margin:0 auto}.ad-slot:has(ins[data-ad-status=unfilled]){display:none}@media print{.ad-slot{display:none}}</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4593324513914979" crossorigin="anonymous"></script><script>(function(){function go(){var l=document.querySelectorAll('.ad-slot ins.adsbygoogle'),i;function fill(e){if(e.getAttribute('data-wos-ad'))return;e.setAttribute('data-wos-ad','1');try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(_){}}if(!('IntersectionObserver' in window)){for(i=0;i<l.length;i++)fill(l[i]);return;}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){o.unobserve(x.target);fill(x.target);}});},{rootMargin:'600px 0px'});for(i=0;i<l.length;i++)o.observe(l[i]);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script><!--/ads:head-->
 </head><body>
 <div id="nav"></div><div class="wrap"><div class="crumb" id="crumb"></div>
 <div id="updbox"></div>
@@ -117,6 +119,8 @@
 </ol>
 <p>Cost-wise Cyrille is also the cheapest expert to raise: Altema's comparison puts Agnes at ~1.2×, Bald at ~2×, and Romulus at several times to tens of times Cyrille's cost — hence the common advice that <b>F2P and light spenders should start with Cyrille</b>.</p>
 
+
+<!--ads:slot--><aside class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" data-ad-client="ca-pub-4593324513914979" data-ad-slot="9442521844"></ins></aside><!--/ads:slot-->
 <h2>Official posts and outside reviews</h2>
 <p>For an outside view: Altema scores Cyrille <b>9.0/10</b>, citing the +30% point bonus, the capacity boosts, and the fact that even low-power players benefit from the material skills.</p>
 <p>Here is the official account's post asking players for feedback on the new expert system — a sign of how much the developers are investing in this content.</p>
@@ -148,7 +152,9 @@
 </ul>
 <p class="cy-src">Per site policy, we label official info, community info and our own research separately. Values may change with updates — corrections welcome via <a href="../contact.html">contact</a>.</p>
 </div>
-<div class="relbar" id="relbar"></div></div><nav class="relposts" aria-label="関連記事"><h2 class="relposts-h">Related articles</h2><ul><li><a href="cyril-talent.html">シリルは熊狩りでどこまで強い?天賦を数字で検証</a></li><li><a href="bear-hunt-guide.html">熊狩行動のダメージの仕組みを徹底解説</a></li><li><a href="f2p-damage.html">無課金で熊狩りダメージを伸ばす方法</a></li><li><a href="light-spender.html">微課金で熊狩りを伸ばす投資先ランキング</a></li></ul></nav>
+<div class="relbar" id="relbar"></div></div>
+<!--ads:slot--><aside class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" data-ad-client="ca-pub-4593324513914979" data-ad-slot="2469598585"></ins></aside><!--/ads:slot-->
+<nav class="relposts" aria-label="関連記事"><h2 class="relposts-h">Related articles</h2><ul><li><a href="cyril-talent.html">シリルは熊狩りでどこまで強い?天賦を数字で検証</a></li><li><a href="bear-hunt-guide.html">熊狩行動のダメージの仕組みを徹底解説</a></li><li><a href="f2p-damage.html">無課金で熊狩りダメージを伸ばす方法</a></li><li><a href="light-spender.html">微課金で熊狩りを伸ばす投資先ランキング</a></li></ul></nav>
 <div id="foot"></div>
 <script src="/assets/config.js?v=96"></script><script src="/assets/toolkit.js?v=146"></script>
 <script>(function(){var EN=(window.WOS_LANG==="en");

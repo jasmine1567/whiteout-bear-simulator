@@ -95,3 +95,15 @@ python3 _build_sitemap.py   # sitemap.xml（日英+ hreflang）を再生成
 （そろっているかどうかは、作り直した結果と公開中のファイルを比べれば分かります）。
 `_src/tools/bear-hunt/index.html`・`_src/changelog.html`・`_src/privacy.html` は、v150 でそろえてあります。
 `stats/`・`submit/`（`_build_stats.py` の生成物）と `assets/*.js` は、作り直しても公開中と同じ内容になります。
+
+## 広告（Google AdSense・手動ユニット）（2026-12-12 追加）
+
+`python3 _build_ads.py` — 広告枠を公開HTML（直下と `/en/`）に直接書き込む。**`_build_static.py` の後、`_build_links.py` の前**に実行する。
+`_build_lang.py` で作り直したページからは枠が消えるので、作り直したら必ずこれも実行する（何度実行しても同じ結果）。
+
+- 設定は `_ads_config.json`。`enabled:false` で全ページから広告のコードが消える。`groups`（guides / data / tools）で出すページ群を選ぶ。`slots` が空の枠は出ない。
+- **自動広告は使わない**（AdSense 管理画面で OFF のままにする）。枠はディスプレイ広告のユニットで、高さは CSS で 280px に固定。
+- 置く位置: 攻略ガイド＝関連記事の前（長い記事は本文の中ほどの見出しの前にもう1つ）／世代別＝口コミの見出しの前／英雄利用度・英雄一覧・ツール＝ページの最後。
+- 置かないページ: トップ、王城戦・兵器工場、規約・プライバシー・問い合わせ・運営者情報・更新履歴・投稿フォーム。
+- 広告のあるページだけ、CSP に広告の接続先を足し、同意モードの既定（EEA・英国・スイス以外）を許可にする。
+- `python3 _build_ads.py --check` で、書き込まずにどのページへ何枠入るかを確認できる。

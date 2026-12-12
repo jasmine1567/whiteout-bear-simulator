@@ -1,0 +1,17 @@
+{
+  "_説明": "広告（Google AdSense・手動ユニット）の設定。直したら python3 _build_ads.py を実行する。enabled を false にすると全ページから広告のコードが消える。groups で段階ごとに出すページ群を選ぶ。slots は AdSense の『広告ユニットごと』で作ったディスプレイ広告の data-ad-slot の数字。空のままの枠は出ない。",
+  "enabled": true,
+  "client": "ca-pub-4593324513914979",
+  "groups": {
+    "guides": true,
+    "data": false,
+    "tools": false
+  },
+  "slots": {
+    "article_in": "9442521844",
+    "article_end": "2469598585",
+    "data_bottom": "6624786810",
+    "tool_bottom": "8314766296"
+  },
+  "article_in_min_chars": 3000
+}
