@@ -271,10 +271,10 @@
     var d = B + '/';
     var f = EN ? {
       desc:"Free, unofficial calculators and guides for Whiteout Survival's Bear Hunt — built and verified by an active player on Server 1567.",
-      note:"This is a fan-made, unofficial strategy site. Whiteout Survival is a trademark of Century Games; this site is not affiliated with the developer or operator. In-game images are © Century Games. This site shows Google AdSense ads to help cover its running costs."
+      note:"This is a fan-made, unofficial strategy site. Whiteout Survival is a trademark of Century Games; this site is not affiliated with the developer or operator. In-game images are © Century Games."
     } : {
       desc:"ホワイトアウト・サバイバルの熊狩りを中心に、無料で使える計算ツールと攻略記事を公開しています。1567サーバーで実際にプレイしながら検証しています。",
-      note:"本サイトはファンメイドの非公式攻略サイトです。Whiteout Survival は Century Games の商標であり、当サイトは開発元・運営元とは一切関係ありません。ゲーム内画像の権利は Century Games に帰属します。当サイトは運営費にあてるため、Google AdSense の広告を掲載しています。"
+      note:"本サイトはファンメイドの非公式攻略サイトです。Whiteout Survival は Century Games の商標であり、当サイトは開発元・運営元とは一切関係ありません。ゲーム内画像の権利は Century Games に帰属します。"
     };
     var cols = MENU.map(function(c){
       var links = '';
