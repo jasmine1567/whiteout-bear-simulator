@@ -3,6 +3,7 @@
   1) ツールページ: 見出しのすぐ下に入力欄が来るよう、説明の枠・見出し画像・検証日の札を「詳しい解説」の先頭へ移す
   2) 共有したときの画像（og:image / twitter:image）を、ページの見出し画像から作った大きい画像にする
   3) ホーム画面に追加するための設定（manifest.webmanifest へのリンクと色）を全ページの head に入れる
+  4) 世代別ページの「次の世代が来たらどうする？」の節の終わりに、次の世代のページへの案内を入れる
 使い方: python3 _build_polish.py   （順番: … → _build_static.py → これ → _build_ads.py → _build_links.py）
 共有画像そのものは python3 _build_polish.py --images で assets/og/ に作り直す（Pillow が必要）。"""
 import glob, os, re, sys
@@ -75,6 +76,24 @@ def head_links(html):
     if i < 0: i = html.find("</head>")
     return html[:i] + MANI + html[i:]
 
+# ---- 4) 世代別ページ: 「次の世代が来たらどうする？」の節の終わりに、次の世代のページへの案内を入れる ----
+NEXT_RE = re.compile(r'<p class="gen-nextcta">.*?</p>', re.S)
+def gen_next(html, rel, en):
+    m = re.match(r"stats/gen-(\d+)/index\.html$", rel)
+    if not m: return html
+    html = NEXT_RE.sub("", html)
+    n = int(m.group(1)) + 1
+    if not os.path.exists(os.path.join(ROOT, "stats", "gen-%02d" % n, "index.html")): return html
+    i = html.find('<div id="next"></div>')
+    if i < 0: return html
+    h2 = html.find("<h2", i)
+    if h2 < 0 or html[i + len('<div id="next"></div>'):h2].strip(): return html   # 節が無い世代
+    j = html.find("<h2", h2 + 3)
+    if j < 0: return html
+    label = ("See the best Gen %d builds" % n) if en else ("第%d世代のおすすめ構成を見る" % n)
+    href = ("/en" if en else "") + "/stats/gen-%02d/" % n
+    return html[:j] + '<p class="gen-nextcta"><a href="%s"><span>%s</span><span aria-hidden="true">→</span></a></p>' % (href, label) + html[j:]
+
 def all_pages():
     out = []
     for base, dirs, files in os.walk(ROOT):
@@ -93,6 +112,7 @@ def run():
             if rel in TOOLS: html = tool_first(html)
             html = og_tags(html, rel)
             html = head_links(html)
+            html = gen_next(html, rel, bool(pre))
             if html != src:
                 open(path, "w", encoding="utf-8").write(html); changed += 1
     print("仕上げ: 書き換え %d ファイル" % changed)

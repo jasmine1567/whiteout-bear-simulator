@@ -11,7 +11,9 @@
     "article_in": "9442521844",
     "article_end": "2469598585",
     "data_bottom": "6624786810",
-    "tool_bottom": "8314766296"
+    "tool_bottom": "8314766296",
+    "data_mid": ""
   },
-  "article_in_min_chars": 3000
+  "article_in_min_chars": 2000,
+  "data_mid_on": true
 }

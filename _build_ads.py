@@ -6,7 +6,7 @@
 
 決まりごと（変えるときは運営者と相談）:
   - 置くのは本文の終わり側だけ。ツールの入力〜結果の間、ページの冒頭には置かない。
-  - 1ページの上限: 攻略ガイド 2（長い記事だけ）、世代別・英雄一覧 1、ツール 1。
+  - 1ページの上限: 攻略ガイド 2（2,000字以上で見出しが5つ以上の記事だけ）、世代別 2、まとめ・英雄利用度 1、ツール 1（いまは出していない）。
   - 王城戦・兵器工場（全画面で操作するツール）、トップ、規約・問い合わせなどには置かない。
   - 枠の高さは CSS で先に確保する（読み込みで画面がずれないように）。
 """
@@ -57,6 +57,8 @@ SIDE = {  # PC で広告の右に並べる自サイトの案内（スマホで�
                ("Try it with your numbers", "Run what this article explains with your own line-up and troops.", (("/en/tools/bear-hunt/", "Bear Hunt Damage Simulator"), ("/en/stats/", "Best builds by generation")))),
     "data":   (("この構成で試算する", "おすすめ構成を、あなたのステータスと兵数で計算できます。", (("/tools/bear-hunt/", "熊狩ダメージ・シミュレーター"), ("/stats/hero-usage/", "英雄利用度ランキング"))),
                ("Test this build", "Calculate the recommended builds with your own stats and troops.", (("/en/tools/bear-hunt/", "Bear Hunt Damage Simulator"), ("/en/stats/hero-usage/", "Hero usage ranking")))),
+    "data2":  (("ほかのページも見る", "よく使われている英雄と、ダメージの仕組みの解説です。", (("/stats/hero-usage/", "英雄利用度ランキング"), ("/guides/bear-hunt-guide.html", "熊狩行動のダメージの仕組み"))),
+               ("Keep exploring", "See which heroes are used most, and how Bear Hunt damage works.", (("/en/stats/hero-usage/", "Hero usage ranking"), ("/en/guides/bear-hunt-guide.html", "How Bear Hunt damage works")))),
 }
 def slot_block(slot, en, side=None):
     label = "Advertisement" if en else "スポンサーリンク"
@@ -107,8 +109,8 @@ def place(html, rel, en):
     g, S, used = GROUP[rel], CFG["slots"], []
     def ins(pos, name):
         nonlocal html
-        side = g if name in ("article_end", "data_bottom") else None
-        html = html[:pos] + slot_block(S[name], en, side) + html[pos:]; used.append(name)
+        side = {"article_end": "guides", "data_mid": "data", "data_bottom": "data2" if "data_mid" in used else "data"}.get(name)
+        html = html[:pos] + slot_block(S.get(name) or S["data_bottom"], en, side) + html[pos:]; used.append(name)
     if g == "guides":
         end = html.find('<nav class="relposts"')
         if end < 0: return html, used
@@ -119,6 +121,9 @@ def place(html, rel, en):
             if len(hs) >= 5: ins(body + hs[len(hs) // 2], "article_in")
     elif g == "data":
         if not S.get("data_bottom"): return html, used
+        # 世代別ページは2枠: おすすめ構成の後（新英雄の評価の前）と、口コミの前。data_mid のIDが空なら data_bottom と同じユニットを使う
+        mid = html.find('<h2 id="heroes"')
+        if CFG.get("data_mid_on", True) and mid >= 0 and "/gen-" in rel: ins(mid, "data_mid")
         for anchor in ('<h2 id="reviews"', '<div class="relbar">', '<div id="foot">'):
             pos = html.rfind(anchor) if anchor != '<h2 id="reviews"' else html.find(anchor)
             if pos >= 0: ins(pos, "data_bottom"); break
