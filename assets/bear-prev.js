@@ -33,3 +33,31 @@
   new MutationObserver(function(){ clearTimeout(timer); timer=setTimeout(show,700); }).observe(el,{childList:true,characterData:true,subtree:true});
   show();
 })();
+
+/* 結果の下に「自分の世代のおすすめ構成」への案内を出す（結果が出ているときだけ）。 */
+(function(){
+  var W=window, D=document, T=W.t||function(a){return a;};
+  var el=D.getElementById('totalDmg'), sel=D.getElementById('curGen'), anchor=D.getElementById('shareBox');
+  if(!el || !sel || !anchor || !anchor.parentNode) return;
+  var a=D.createElement('a'); a.id='genJump'; a.className='gen-jump'; a.style.display='none';
+  anchor.parentNode.insertBefore(a, anchor);
+  var css=D.createElement('style');
+  css.textContent='.gen-jump{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:14px 16px;min-height:56px;box-sizing:border-box;'
+    +'background:#fff;border:1px solid #e8eaf0;border-radius:14px;text-decoration:none;color:#1d2233;font-size:14px;font-weight:700;line-height:1.5}'
+    +'.gen-jump small{display:block;font-size:12px;font-weight:500;color:#6b7385}.gen-jump i{font-style:normal;color:#e85d12;font-size:18px;flex:none}.gen-jump:hover{border-color:#ffc9a8}';
+  D.head.appendChild(css);
+  function draw(){
+    /* 分析レポートの「総評」のすぐ下に置く（レポートはあとから組み替えられるので、描くたびに位置を確かめる） */
+    var sm=D.getElementById('rpSummary');
+    if(sm && sm.parentNode && a.previousElementSibling!==sm) sm.parentNode.insertBefore(a, sm.nextSibling);
+    var g=parseInt(sel.value,10), has=/\d/.test(el.textContent||'');
+    if(!g || !has){ a.style.display='none'; return; }
+    a.href=(W.WOS_BASE||'')+'/stats/gen-'+(g<10?'0'+g:g)+'/';
+    a.innerHTML='<span>'+T('第'+g+'世代のおすすめ構成と比べる','Compare with the best Gen '+g+' builds')
+      +'<small>'+T('課金帯別の最強構成と、みんなが使っている編成','Top builds by spending tier and what players actually run')+'</small></span><i aria-hidden="true">→</i>';
+    a.style.display='flex';
+  }
+  var timer=null;
+  new MutationObserver(function(){ clearTimeout(timer); timer=setTimeout(draw,400); }).observe(el,{childList:true,characterData:true,subtree:true});
+  sel.addEventListener('change',draw); draw();
+})();

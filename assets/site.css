@@ -728,3 +728,5 @@ footer.sitefoot .foot-tg{display:none}
 /* メニューは後から描かれるので、高さを先に確保して本文が下にずれないようにする */
 #nav{min-height:59px}
 @media(min-width:900px){#nav{min-height:63px}}
+/* 熊狩シミュレーター: スマホでは世代の選択欄を横いっぱいに（文字が切れないように） */
+@media(max-width:760px){.row>div:has(>#curGen){max-width:none!important;flex:1 1 100%}}
