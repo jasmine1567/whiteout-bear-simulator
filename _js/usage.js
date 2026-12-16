@@ -251,44 +251,76 @@
     var cg = el('curGen'); if(cg) cg.addEventListener('change', function(){ setTimeout(renderDev, 0); });
   }
 
-  /* ---------- 世代の選択（v148） ----------
-     以前は「現在の世代」が最初から最新世代になっていたため、選び直さずに計算した人のデータが最新世代として記録されていた。
-     いまは先頭に「— 世代を選択 —」を置き、自分で選ぶまでは未選択のままにする（計算は動く。統計には送らない）。
-     「自分で選んだ」とみなすのは: 選択欄を操作した ／ 世代ページのリンク（?gen=…&inf=…）でその世代が入った ／ 選ばれている値が最新世代より小さい */
-  var LS_GEN = 'bh_gen_chosen';
+  /* ---------- 世代の選択（v148 → v160 で作り直し） ----------
+     経緯: 「現在の世代」が最初から最新世代になっていて、選び直さない人のデータが最新世代として記録されていた（v148 で未選択を既定に）。
+     v148 の穴: 「一度でも選択欄を操作した」という印（bh_gen_chosen）だけを覚えていたため、次に来たとき選択欄が最新世代に戻っていても
+     「選んだ」とみなして最新世代で記録していた。＝何度も使う人ほど最新世代に混ざった。
+     v160: 印ではなく **選んだ世代そのもの**（bh_gen = {g, t}）を覚える。
+       - 覚えた世代があれば、次に開いたときその世代を選択欄に戻す。
+       - 覚えた世代が無ければ未選択のまま。未選択のあいだは英雄を選べない（＝計算できず、統計にも送られない）。
+       - 覚えてから60日たったら忘れる（サーバーの世代は進むので、選び直してもらう）。
+       - 「選んだ」とみなすのは: 選択欄で選んだ ／ 世代ページの「この構成で試算する」（?gen=…&inf=…）で入った ／ 覚えた世代と同じ ／ 最新世代より小さい値（保存した編成の読み込み）。
+     旧い印 bh_gen_chosen は使わない（残っていても無視）。 */
+  var LS_GENV = 'bh_gen', GEN_TTL = 60 * 86400000, genRestoring = false;
   function maxGen(){
     var sel = el('curGen'), mx = 0;
     if(sel) [].forEach.call(sel.options, function(o){ var v = parseInt(o.value, 10); if(v > mx) mx = v; });
     return mx;
   }
+  function storedGen(){
+    try{
+      var o = JSON.parse(ls(LS_GENV) || 'null');
+      if(o && o.g >= 1 && o.g <= maxGen() && Date.now() - o.t < GEN_TTL) return o.g;
+    }catch(e){}
+    return 0;
+  }
+  function storeGen(gen){ lsSet(LS_GENV, JSON.stringify({ g: gen, t: Date.now() })); }
   function genChosen(){
     var gen = numOf('curGen');
-    return !!gen && (ls(LS_GEN) === '1' || gen < maxGen());
+    return !!gen && (gen === storedGen() || gen < maxGen());
   }
   function genNeedUI(){
     var sel = el('curGen'); if(!sel) return;
-    var ok = genChosen(), note = D.getElementById('genNeed');
+    var ok = genChosen(), unset = !numOf('curGen'), note = D.getElementById('genNeed');
     sel.classList.toggle('gen-need', !ok);
+    if(D.body) D.body.classList.toggle('gen-unset', unset);
     if(!note){ note = D.createElement('div'); note.id = 'genNeed'; note.className = 'gen-need-t'; sel.parentNode.appendChild(note); }
-    note.textContent = ok ? '' : t('サーバーの世代を選んでください（世代別の統計・偏差値に使います）', 'Choose your server generation (used for per-generation stats and scores)');
+    var msg = ok ? '' : (unset
+      ? t('まずサーバーの世代を選んでください。選ぶと英雄を選べるようになります', 'Choose your server generation first — then you can pick heroes')
+      : t('サーバーの世代を選び直してください（世代別の統計・偏差値に使います）', 'Please re-select your server generation (used for per-generation stats and scores)'));
+    if(note.textContent !== msg) note.textContent = msg;
     note.style.display = ok ? 'none' : '';
   }
   function genInit(){
-    var sel = el('curGen'); if(!sel || sel.querySelector('option[value=""]')) return;
-    var opt = D.createElement('option'); opt.value = ''; opt.textContent = t('— 世代を選択 —', '— Select generation —');
-    sel.insertBefore(opt, sel.firstChild);
-    /* 世代ページのリンク（?gen=10&inf=…）から来て、本体がその世代を選択欄に入れたときだけ「選んだ」とみなす。
-       ?gen= だけが付いたURL（選択欄には反映されない）で、最新世代のまま「選んだ」ことにならないようにする（v150） */
-    try{ var mg = /[?&]gen=(\d+)/.exec(location.search); if(mg && String(numOf('curGen')) === mg[1]) lsSet(LS_GEN, '1'); }catch(e){}
-    if(!genChosen()) sel.value = '';
-    sel.addEventListener('change', function(){ if(numOf('curGen')) lsSet(LS_GEN, '1'); genNeedUI(); });
+    var sel = el('curGen'); if(!sel || sel.__genInit) return; sel.__genInit = true;
+    if(!sel.querySelector('option[value=""]')){
+      var opt = D.createElement('option'); opt.value = ''; opt.textContent = t('— 世代を選択 —', '— Select generation —');
+      sel.insertBefore(opt, sel.firstChild);
+    }
+    var mg = null; try{ mg = /[?&]gen=(\d+)/.exec(location.search); }catch(e){}
+    var cur = numOf('curGen'), sg = storedGen();
+    if(mg && cur && String(cur) === mg[1]){
+      storeGen(cur);                                   /* 世代ページのリンクで、本体がその世代を選択欄に入れた */
+    }else if(sg){
+      if(cur !== sg){                                  /* 前回選んだ世代に戻す（本体の「世代が変わったとき」の処理も動かす） */
+        sel.value = String(sg); genRestoring = true;
+        try{ sel.dispatchEvent(new Event('change', { bubbles: true })); }catch(e){}
+        genRestoring = false;
+      }
+    }else if(cur){
+      sel.value = '';                                  /* 覚えた世代が無い: 未選択に戻す */
+      try{ if(typeof __genStatsLink === 'function') __genStatsLink(); }catch(e){}
+    }
+    sel.addEventListener('change', function(){ var v = numOf('curGen'); if(v && !genRestoring) storeGen(v); genNeedUI(); });
     var st = D.createElement('style');
     st.textContent = '#curGen.gen-need{border-color:#e85d12 !important;box-shadow:0 0 0 3px rgba(232,93,18,.16)}'
-      + '.gen-need-t{margin-top:5px;font-size:11.5px;font-weight:700;color:#c2500f;line-height:1.5}';
+      + '.gen-need-t{margin-top:6px;font-size:12.5px;font-weight:700;color:#c2500f;line-height:1.5}'
+      + 'body.gen-unset #leaderSlots,body.gen-unset #joinerSlots{opacity:.35;pointer-events:none;filter:grayscale(1)}';
     D.head.appendChild(st);
     genNeedUI(); setInterval(genNeedUI, 1500);
     genHelp(sel);
   }
+  W.WOS_USAGE.genSync = function(){ try{ genNeedUI(); renderDev(); }catch(e){} };
   /* 「世代がわからない方はこちら」: いちばん新しい英雄から世代を調べる一覧（v149） */
   function genHelp(sel){
     var link = D.createElement('a'); link.href = '#'; link.id = 'genHelp'; link.setAttribute('role', 'button');
@@ -331,7 +363,7 @@
       panel.addEventListener('click', function(e){
         var a = e.target.closest('a'); if(!a) return;
         e.preventDefault();
-        if(a.classList.contains('gf-i')){ sel.value = a.getAttribute('data-gen'); lsSet(LS_GEN, '1'); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        if(a.classList.contains('gf-i')){ sel.value = a.getAttribute('data-gen'); sel.dispatchEvent(new Event('change', { bubbles: true })); }
         panel.hidden = true;
       });
     }

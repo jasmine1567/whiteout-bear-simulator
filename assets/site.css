@@ -730,3 +730,12 @@ footer.sitefoot .foot-tg{display:none}
 @media(min-width:900px){#nav{min-height:63px}}
 /* 熊狩シミュレーター: スマホでは世代の選択欄を横いっぱいに（文字が切れないように） */
 @media(max-width:760px){.row>div:has(>#curGen){max-width:none!important;flex:1 1 100%}}
+
+/* ===== v159: 熊狩シミュレーター — 保存した編成の呼び出しを入力欄の前に ===== */
+.preset-quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:12px 14px;background:#fff;border:1px solid #e8eaf0;border-radius:14px}
+.preset-quick[hidden]{display:none}
+.preset-quick label{font-size:13.5px;font-weight:700;color:#1d2233}
+.preset-quick select{flex:1 1 200px;min-width:0;max-width:340px;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid #d9dce6;border-radius:10px;background:#fff;color:#1d2233}
+.preset-quick .pq-msg{flex:1 1 100%;font-size:12.5px;color:#1f8a4c;font-weight:700}
+.preset-quick .pq-msg:empty{display:none}
+@media(max-width:760px){.preset-quick label{flex:1 1 100%}.preset-quick select{max-width:none;flex:1 1 100%}}
