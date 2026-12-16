@@ -11,7 +11,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   // Consent Mode v2: 既定は許可、EEA/英国/スイスのみ同意取得まで拒否(CMPがupdateで上書き)
-  gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+  gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
   gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],wait_for_update:500});
   gtag('js', new Date());
   gtag('config', 'G-Y8YMCVQDMG');
@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Damage Doctor: why is my Bear Hunt damage low? | Whiteout Tools Lab</title>
 <meta name="description" content="Answer a few questions to find out why your Bear Hunt damage is low in Whiteout Survival: left hero, troop ratio, rally-leader picks, gear and more, with fixes.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:" data-orig="default-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.google-analytics.com; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="/assets/site.css?v=146">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -40,6 +40,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" hreflang="ja" href="https://whitesim-lab.com/tools/damage-doctor/"><link rel="alternate" hreflang="en" href="https://whitesim-lab.com/en/tools/damage-doctor/"><link rel="alternate" hreflang="x-default" href="https://whitesim-lab.com/tools/damage-doctor/">
 <link rel="canonical" href="https://whitesim-lab.com/en/tools/damage-doctor/">
+
+<!--ads:head--><style>.ad-slot{clear:both;margin:48px auto;padding:0;text-align:center;max-width:100%}.ad-slot .ad-label{display:block;margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.04em;color:#8a90a2}.ad-slot ins.adsbygoogle{display:block;width:100%;max-width:336px;height:280px;margin:0 auto}.ad-slot:has(ins[data-ad-status=unfilled]){display:none}.ad-slot.ad-top{margin-top:140px;margin-bottom:56px}.ad-row{clear:both}.ad-side{display:none}@media(min-width:900px){.ad-row{display:grid;grid-template-columns:336px minmax(0,1fr);gap:28px;align-items:center;max-width:828px;margin:48px auto 80px;padding:0 16px;box-sizing:content-box}.ad-row .ad-slot{margin:0}.ad-side{display:block;background:#fff;border:1px solid #e8eaf0;border-radius:16px;padding:22px 24px;text-align:left}.ad-side .as-h{margin:0 0 6px;font-size:16px;font-weight:800;color:#1d2233;line-height:1.5}.ad-side .as-p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#5b6276}.ad-side a{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:11px 14px;border:1px solid #e8eaf0;border-radius:12px;font-size:14px;font-weight:700;color:#1d2233;text-decoration:none}.ad-side a:first-of-type{background:#e85d12;border-color:#e85d12;color:#fff}.ad-side a:hover{border-color:#ff8a3d}body>.relposts,body>.wos-srcbox,body>.ad-slot{max-width:828px;margin-left:auto!important;margin-right:auto!important}}@media print{.ad-slot,.ad-row{display:none}}</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4593324513914979" crossorigin="anonymous"></script><script>(function(){function go(){var l=document.querySelectorAll('.ad-slot ins.adsbygoogle'),i;function fill(e){if(e.getAttribute('data-wos-ad'))return;e.setAttribute('data-wos-ad','1');try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(_){}}if(!('IntersectionObserver' in window)){for(i=0;i<l.length;i++)fill(l[i]);return;}var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){o.unobserve(x.target);fill(x.target);}});},{rootMargin:'250px 0px'});for(i=0;i<l.length;i++)o.observe(l[i]);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();</script><!--/ads:head-->
 </head>
 <body>
 <div id="nav"></div>
@@ -64,6 +66,8 @@
 </div>
 
 <section class="tool-article" id="tool-article">
+<!--ads:slot--><aside class="ad-slot ad-top" aria-label="Advertisement"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" data-ad-client="ca-pub-4593324513914979" data-ad-slot="8314766296"></ins></aside><!--/ads:slot-->
+
 <div class="tool-info">
 <figure class="kv"><img src="/assets/kv/doctor.webp?v=1" alt="" width="1000" height="500" decoding="async"></figure>
 <section class="tool-about" id="tool-about"><div class="i18n-en"><div class="tab-head"><h2>About this tool</h2><a href="#tool-article">Full explanation & FAQ<span class="ms-slot" data-ms="keyboard_arrow_down"></span></a></div><div class="tab-grid"><div class="tab-col"><h3><span class="ms-slot" data-ms="lightbulb"></span>What this tool tells you</h3><p>Answer a few questions to find out why your damage was low this time or has stopped growing: left-hero choice, troop ratio, overlapping skills, gear and talent progress. You get the most likely causes, what to fix first and how.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="calculate"></span>How it works</h3><p>Factors that affect Bear Hunt damage (joiners' first expedition skill, overlapping leader skills, troop ratio, troop tier, stats, pets and buffs) are turned into a checklist, and your answers rank the likely causes by impact. The rules come from public community tests and our own measurements, not from the game's internal formulas.</p></div><div class="tab-col"><h3><span class="ms-slot" data-ms="touch_app"></span>How to use it</h3><p>Just answer the questions in order. Once all are answered you see the likely causes, the fixes and links to the matching tools (Left-Hero Checker, Troop Ratio Simulator, etc.). After fixing, estimate the gain in the simulator.</p></div></div></div></section>
@@ -110,6 +114,8 @@
   </div>
 </div>
 </section>
+
+<!--ads:slot--><div class="ad-row"><aside class="ad-slot" aria-label="Advertisement"><span class="ad-label">Advertisement</span><ins class="adsbygoogle" data-ad-client="ca-pub-4593324513914979" data-ad-slot="8314766296"></ins></aside><aside class="ad-side"><p class="as-h">Keep exploring</p><p class="as-p">Best builds for each generation, and how Bear Hunt damage works.</p><a href="/en/stats/">Best builds by generation<span aria-hidden="true">→</span></a><a href="/en/guides/bear-hunt-guide.html">How Bear Hunt damage works<span aria-hidden="true">→</span></a></aside></div><!--/ads:slot-->
 <div id="foot"></div>
 
 <script src="/assets/config.js?v=96"></script>

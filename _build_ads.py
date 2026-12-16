@@ -5,9 +5,9 @@
         python3 _build_ads.py --check    （書き込まず、どのページに何枠入るかだけ表示）
 
 決まりごと（変えるときは運営者と相談）:
-  - 置くのは本文の終わり側だけ。ツールの入力〜結果の間、ページの冒頭には置かない。
-  - 1ページの上限: 攻略ガイド 2（2,000字以上で見出しが5つ以上の記事だけ）、世代別 2、まとめ・英雄利用度 1、ツール 1（いまは出していない）。
-  - 王城戦・兵器工場（全画面で操作するツール）、トップ、規約・問い合わせなどには置かない。
+  - ツールの入力欄〜結果のまわり、ページの冒頭には置かない。ツールページは、ツールと結果がすべて終わった後（「詳しい解説」のいちばん上。操作部品から150px以上離す）と、ページの最後だけ。
+  - 1ページの上限: 攻略ガイド 2（2,000字以上で見出しが5つ以上の記事だけ）、世代別 2、まとめ・英雄利用度 1、ツール 2（解説の中ほどと最後）。
+  - トップ、規約・問い合わせなどには置かない。
   - 枠の高さは CSS で先に確保する（読み込みで画面がずれないように）。
 """
 import glob, json, os, re, sys
@@ -17,7 +17,7 @@ CHECK = "--check" in sys.argv
 
 GUIDES = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "guides", "*.html")))
 DATA = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "stats", "gen-*", "index.html"))) + ["stats/index.html", "stats/hero-usage/index.html"]
-TOOLS = ["tools/%s/index.html" % t for t in ("bear-hunt", "commander-type", "damage-doctor", "frost-dragon", "hero-list", "left-hero", "troop-ratio")]
+TOOLS = ["tools/%s/index.html" % t for t in ("bear-hunt", "commander-type", "damage-doctor", "foundry-battle", "frost-dragon", "hero-list", "king-castle", "left-hero", "troop-ratio")]
 GROUP = {}
 for g, pages in (("guides", GUIDES), ("data", DATA), ("tools", TOOLS)):
     for p in pages: GROUP[p.replace(os.sep, "/")] = g
@@ -28,6 +28,7 @@ CSS = (".ad-slot{clear:both;margin:48px auto;padding:0;text-align:center;max-wid
        ".ad-slot .ad-label{display:block;margin:0 0 6px;font-size:11px;line-height:1.4;letter-spacing:.04em;color:#8a90a2}"
        ".ad-slot ins.adsbygoogle{display:block;width:100%;max-width:336px;height:280px;margin:0 auto}"
        ".ad-slot:has(ins[data-ad-status=unfilled]){display:none}"
+       ".ad-slot.ad-top{margin-top:140px;margin-bottom:56px}"
        ".ad-row{clear:both}.ad-side{display:none}"
        # PC: 広告の右に自サイトの案内を並べ、記事の幅にそろえる（広告の数は増やさない）
        "@media(min-width:900px){.ad-row{display:grid;grid-template-columns:336px minmax(0,1fr);gap:28px;align-items:center;max-width:828px;margin:48px auto 80px;padding:0 16px;box-sizing:content-box}"
@@ -40,12 +41,12 @@ CSS = (".ad-slot{clear:both;margin:48px auto;padding:0;text-align:center;max-wid
        ".ad-side a:hover{border-color:#ff8a3d}"
        "body>.relposts,body>.wos-srcbox,body>.ad-slot{max-width:828px;margin-left:auto!important;margin-right:auto!important}}"
        "@media print{.ad-slot,.ad-row{display:none}}")
-# 枠が画面に近づいてから読み込む（ページを開いた直後の表示を重くしない）
+# 枠が画面のすぐ手前（250px）まで来てから読み込む。早く読み込むと「見られていない表示」が増えて視認可能率が下がる
 JS = ("(function(){function go(){var l=document.querySelectorAll('.ad-slot ins.adsbygoogle'),i;"
       "function fill(e){if(e.getAttribute('data-wos-ad'))return;e.setAttribute('data-wos-ad','1');"
       "try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(_){}}"
       "if(!('IntersectionObserver' in window)){for(i=0;i<l.length;i++)fill(l[i]);return;}"
-      "var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){o.unobserve(x.target);fill(x.target);}});},{rootMargin:'600px 0px'});"
+      "var o=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){o.unobserve(x.target);fill(x.target);}});},{rootMargin:'250px 0px'});"
       "for(i=0;i<l.length;i++)o.observe(l[i]);}"
       "if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();")
 def head_block():
@@ -57,6 +58,8 @@ SIDE = {  # PC で広告の右に並べる自サイトの案内（スマホで�
                ("Try it with your numbers", "Run what this article explains with your own line-up and troops.", (("/en/tools/bear-hunt/", "Bear Hunt Damage Simulator"), ("/en/stats/", "Best builds by generation")))),
     "data":   (("この構成で試算する", "おすすめ構成を、あなたのステータスと兵数で計算できます。", (("/tools/bear-hunt/", "熊狩ダメージ・シミュレーター"), ("/stats/hero-usage/", "英雄利用度ランキング"))),
                ("Test this build", "Calculate the recommended builds with your own stats and troops.", (("/en/tools/bear-hunt/", "Bear Hunt Damage Simulator"), ("/en/stats/hero-usage/", "Hero usage ranking")))),
+    "tools":  (("ほかのページも見る", "世代ごとのおすすめ構成と、ダメージの仕組みの解説です。", (("/stats/", "世代別のおすすめ構成"), ("/guides/bear-hunt-guide.html", "熊狩行動のダメージの仕組み"))),
+               ("Keep exploring", "Best builds for each generation, and how Bear Hunt damage works.", (("/en/stats/", "Best builds by generation"), ("/en/guides/bear-hunt-guide.html", "How Bear Hunt damage works")))),
     "data2":  (("ほかのページも見る", "よく使われている英雄と、ダメージの仕組みの解説です。", (("/stats/hero-usage/", "英雄利用度ランキング"), ("/guides/bear-hunt-guide.html", "熊狩行動のダメージの仕組み"))),
                ("Keep exploring", "See which heroes are used most, and how Bear Hunt damage works.", (("/en/stats/hero-usage/", "Hero usage ranking"), ("/en/guides/bear-hunt-guide.html", "How Bear Hunt damage works")))),
 }
@@ -68,26 +71,21 @@ def slot_block(slot, en, side=None):
         h, p, links = SIDE[side][1 if en else 0]
         ad = ('<div class="ad-row">%s<aside class="ad-side"><p class="as-h">%s</p><p class="as-p">%s</p>%s</aside></div>'
               % (ad, h, p, "".join('<a href="%s">%s<span aria-hidden="true">→</span></a>' % l for l in links)))
+    if side == "top": ad = ad.replace('class="ad-slot"', 'class="ad-slot ad-top"', 1)   # ツールのすぐ下: 操作部品から十分離す
     return "\n<!--ads:slot-->" + ad + "<!--/ads:slot-->\n"
 
-# ---- CSP: 広告の読み込みに要る接続先を足す（足すだけ。消さない） ----
-ADS_HOSTS = ["https://pagead2.googlesyndication.com", "https://*.googlesyndication.com", "https://*.doubleclick.net", "https://*.google.com",
-             "https://*.adtrafficquality.google", "https://*.googleadservices.com", "https://*.gstatic.com"]
-CSP_RE = re.compile(r'(<meta http-equiv="Content-Security-Policy" content=")([^"]*)(")')
-def patch_csp(html):
+# ---- CSP: 広告のあるページは、Google が AdSense 用に案内している形（ゆるい指定）にする ----
+# https://support.google.com/adsense/answer/16283098 … これより厳しい指定は「予告なく動かなくなることがある」とされている。
+# 以前は接続先を1つずつ許可していたが、広告の入札・表示に使われる接続先は固定ではないため取りこぼす。
+# 元の指定は data-orig に残し、広告を外したページでは元に戻す。
+ADS_CSP = "object-src 'none'; base-uri 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:"
+CSP_RE = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)"(?: data-orig="([^"]*)")?>')
+def patch_csp(html, on):
     m = CSP_RE.search(html)
     if not m: return html
-    parts = [d.strip() for d in m.group(2).split(";") if d.strip()]
-    names = [d.split()[0] for d in parts]
-    for name in ("script-src", "connect-src", "frame-src"):
-        if name not in names: parts.append(name + " 'self'"); names.append(name)
-    out = []
-    for d in parts:
-        tok = d.split()
-        if tok[0] in ("script-src", "connect-src", "frame-src"):
-            tok += [h for h in ADS_HOSTS if h not in tok]
-        out.append(" ".join(tok))
-    return html[:m.start(2)] + "; ".join(out) + html[m.end(2):]
+    orig = m.group(2) if m.group(2) is not None else m.group(1)
+    tag = ('<meta http-equiv="Content-Security-Policy" content="%s" data-orig="%s">' % (ADS_CSP, orig)) if on else ('<meta http-equiv="Content-Security-Policy" content="%s">' % orig)
+    return html[:m.start()] + tag + html[m.end():]
 
 # ---- 同意モード: 広告のあるページだけ、EEA・英国・スイス以外の既定を「許可」にする（欧州は同意画面が上書きする） ----
 CONSENT_RE = re.compile(r"(gtag\('consent','default',\{ad_storage:')(denied|granted)(',ad_user_data:')(denied|granted)(',ad_personalization:')(denied|granted)(',analytics_storage:'granted'\}\);)")
@@ -109,8 +107,9 @@ def place(html, rel, en):
     g, S, used = GROUP[rel], CFG["slots"], []
     def ins(pos, name):
         nonlocal html
-        side = {"article_end": "guides", "data_mid": "data", "data_bottom": "data2" if "data_mid" in used else "data"}.get(name)
-        html = html[:pos] + slot_block(S.get(name) or S["data_bottom"], en, side) + html[pos:]; used.append(name)
+        side = {"article_end": "guides", "data_mid": "data", "data_bottom": "data2" if "data_mid" in used else "data", "tool_bottom": "tools", "tool_top": "top"}.get(name)
+        slot = S.get(name) or S.get({"data_mid": "data_bottom", "tool_mid": "tool_bottom", "tool_top": "tool_bottom"}.get(name, name))
+        html = html[:pos] + slot_block(slot, en, side) + html[pos:]; used.append(name)
     if g == "guides":
         end = html.find('<nav class="relposts"')
         if end < 0: return html, used
@@ -128,10 +127,25 @@ def place(html, rel, en):
             pos = html.rfind(anchor) if anchor != '<h2 id="reviews"' else html.find(anchor)
             if pos >= 0: ins(pos, "data_bottom"); break
     elif g == "tools":
+        # ツールは入力欄・結果のまわりには置かない。下の「詳しい解説」（#tool-article）の中ほどと、ページの最後だけ。
         if not S.get("tool_bottom"): return html, used
         for anchor in ('<div id="foot">', '<footer id="footerArea">'):
             pos = html.rfind(anchor)
             if pos >= 0: ins(pos, "tool_bottom"); break
+        a = re.search(r'<(section|article)\b[^>]*\bid="tool-article"[^>]*>', html)
+        if a and CFG.get("tool_mid_on", True) and rel not in CFG.get("tool_mid_off", []):
+            end = max(html.rfind('<div id="foot">'), html.rfind('<footer id="footerArea">'))   # 解説は末尾の枠・フッターの前まで
+            end = html.rfind("<!--ads:slot-->", a.end(), end) if html.rfind("<!--ads:slot-->", a.end(), end) > 0 else end
+            info = html.find('<div class="tool-info">', a.end()); start = a.end()
+            if 0 <= info < end:   # 説明の枠（.tool-info）の中の見出しは数えない
+                depth, k = 0, info
+                for m in re.finditer(r"<(/?)div\b", html[info:end]):
+                    depth += -1 if m.group(1) else 1
+                    if depth == 0: k = info + m.end(); break
+                start = k
+            hs = [start + m.start() for m in re.finditer(r"<h2\b", html[start:end])]
+            if CFG.get("tool_mid_pos") == "top": ins(a.end(), "tool_top")      # 解説のいちばん上（ツールのすぐ下）
+            elif len(hs) >= 3: ins(hs[len(hs) // 2], "tool_mid")               # 解説の中ほどの見出しの前
     return html, used
 
 def run():
@@ -147,7 +161,7 @@ def run():
                 html, used = place(html, rel, en)
             if used:
                 html = html.replace("</head>", head_block() + "</head>", 1)
-                html = patch_csp(html)
+            html = patch_csp(html, bool(used))
             html = patch_consent(html, bool(used))
             total += len(used); rows.append((("en/" if en else "") + rel, used))
             if html != src:

@@ -5,15 +5,22 @@
   "groups": {
     "guides": true,
     "data": true,
-    "tools": false
+    "tools": true
   },
   "slots": {
     "article_in": "9442521844",
     "article_end": "2469598585",
     "data_bottom": "6624786810",
     "tool_bottom": "8314766296",
-    "data_mid": ""
+    "data_mid": "",
+    "tool_top": ""
   },
   "article_in_min_chars": 2000,
-  "data_mid_on": true
+  "data_mid_on": true,
+  "tool_mid_on": true,
+  "tool_mid_off": [
+    "tools/commander-type/index.html",
+    "tools/frost-dragon/index.html"
+  ],
+  "tool_mid_pos": "top"
 }
