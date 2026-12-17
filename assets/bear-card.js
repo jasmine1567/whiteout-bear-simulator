@@ -1,6 +1,6 @@
-/* 熊狩シミュレーター: リザルト画像（v163・v164）
+/* 熊狩シミュレーター: リザルト画像（v163〜v165）
    「リザルト画像を作る」→ 大きなプレビューを開く → 内容を見てから「この画像を保存する」。
-   画像は結果欄に出ている分析（期待値・ぶれ・世代内ポジション・次の目標・要素別の位置・編成と採用率・兵種別・倍率・ステータス・伸びる一手・グレッグの総評）を1枚にまとめる。
+   画像は画面1枚に収まる固定サイズ（スマホ=縦長 1080×2340、パソコン=横長 1920×1080。プレビューで切り替えられる）。
    このファイルは直接編集する（_js/ からの生成物ではない）。ページ側の関数 P / snapState、英雄データ WOS_HEROES と各要素の表示内容を読むだけで、計算はしない。 */
 (function () {
   var W = window, D = document;
@@ -19,7 +19,6 @@
     inf: '#7fa2e6', lan: '#35c493', mks: '#ff9a4d'
   };
   var FF = '"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif';
-  var CW = 1080, PAD = 44, IW = CW - PAD * 2, PP = 36; /* 画像の幅・外側の余白・パネル内の余白 */
   var RANK_C = { D: '#8a94b0', C: '#aab3cc', B: '#6cb6ff', A: '#4fe0c0', S: '#ff9a4d', SS: '#ffd166' };
 
   /* ---------- 画面から分析結果を集める ---------- */
@@ -50,7 +49,7 @@
       if (href === '#observed') return;
       var sp = li.lastElementChild ? li.lastElementChild.cloneNode(true) : null; if (!sp) return;
       [].forEach.call(sp.querySelectorAll('a'), function (x) { x.parentNode.removeChild(x); });
-      var tx = sp.textContent.replace(/\s+/g, ' ').trim(); if (tx) d.notes.push({ t: tx, c: li.className || '' });
+      var tx = sp.textContent.replace(/\s+/g, ' ').trim(); if (tx) d.notes.push({ t: tx, c: li.className || '', dup: href === '#adviceBox' || href === '#posBox' });
     });
     var ob = el('overlapBox');
     if (ob && ob.style.display !== 'none') [].forEach.call(D.querySelectorAll('#overlapList li'), function (li) {
@@ -108,8 +107,6 @@
     };
     p.lines = function (lines, X, Y, lh, o) { lines.forEach(function (ln, i) { p.text(ln, X, Y + i * lh, o); }); return lines.length * lh; };
     p.bar = function (X, Y, w, h, frac, col) { p.rr(X, Y, w, h, h / 2, C.panel2); if (frac > 0) p.rr(X, Y, Math.max(h, w * Math.min(1, frac)), h, h / 2, col); };
-    p.panel = function (Y, h, X, w) { p.rr(X == null ? PAD : X, Y, w || IW, h, 26, C.panel); };
-    p.title = function (s, X, Y) { p.text(s, X, Y, { px: 32, w: 800 }); };
     return p;
   }
   function face(x, img, cx, cy, r, ring, label) {
@@ -120,347 +117,313 @@
     x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.lineWidth = 5; x.strokeStyle = ring || C.line; x.stroke();
   }
 
-  /* ---------- 1枚の画像を描く（戻り値: 使った高さ） ---------- */
-  function draw(x, d, imgs, texts) {
-    var p = Pen(x, texts), y = 0, i;
-    var CLS = { inf: [L('盾兵', 'Infantry'), C.inf], lan: [L('槍兵', 'Lancer'), C.lan], mks: [L('弓兵', 'Marksman'), C.mks] };
-    x.fillStyle = C.bg; x.fillRect(0, 0, CW, 9000);
+  /* ---------- 1枚の画像を描く ----------
+     画面1枚に収まる固定サイズ。スマホ用の縦長（1080×2340＝スクリーンショットと同じ縦横比）と、パソコン用の横長（1920×1080）の2種類。
+     載せるものは優先度順: 予測ダメージ → 世代内の偏差値と分布図 → 要素別の位置 → 基本ステータス → つぎに強化すると伸びるもの → グレッグの総評。
+     兵種別の割合とスキル・装備の倍率は、基本ステータスの欄に小さく入れる。集計が無い世代では、偏差値の代わりにダメージの出やすさの図と兵種別の内訳を出す。 */
+  var SIZE = { tall: [1080, 2340], wide: [1920, 1080] };
+  var RK_ALL = [['D', 20, 35], ['C', 35, 45], ['B', 45, 55], ['A', 55, 65], ['S', 65, 70], ['SS', 70, 80]];
+
+  function draw(x, d, imgs, texts, mode) {
+    var p = Pen(x, texts), CWd = SIZE[mode][0], CHt = SIZE[mode][1], wide = mode === 'wide';
+    var CLS = { inf: [L('盾兵', 'Infantry'), C.inf, L('盾', 'Inf')], lan: [L('槍兵', 'Lancer'), C.lan, L('槍', 'Lan')], mks: [L('弓兵', 'Marksman'), C.mks, L('弓', 'Mks')] };
+    var M = d.pos && d.pos.full ? d.pos.full : null, FS = M && M.F && M.F.rows && M.F.rows.length ? M.F : null;
+    var IN = 32; /* パネル内の余白 */
+    x.fillStyle = C.bg; x.fillRect(0, 0, CWd, CHt);
+    function panel(X, Y, w, h) { p.rr(X, Y, w, h, 24, C.panel); }
+    function ttl(s, X, Y, max) { return p.text(s, X, Y, { px: 29, w: 800, max: max }); }
 
     /* 見出し */
-    x.fillStyle = C.head; x.fillRect(0, 0, CW, 148);
-    x.fillStyle = C.brand; x.fillRect(0, 148, CW, 4);
-    if (imgs._logo) { x.save(); p.rr(PAD, 38, 72, 72, 18); x.clip(); x.drawImage(imgs._logo, PAD, 38, 72, 72); x.restore(); }
-    var hx = PAD + (imgs._logo ? 94 : 0);
-    p.text(L('ホワサバ ツールラボ', 'Whiteout Survival Tool Lab'), hx, 64, { px: 27, w: 700, c: C.sub });
-    p.text(L('熊狩ダメージ 分析レポート', 'Bear Hunt Damage Report'), hx, 112, { px: 42, w: 800, max: 600 });
-    var now = new Date(), ds = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate();
-    if (d.gen) {
-      var gt = L('第' + d.gen + '世代', 'Gen ' + d.gen), gw = p.width(gt, 32, 800) + 44;
-      p.rr(CW - PAD - gw, 30, gw, 56, 28, C.panel2, C.line); p.text(gt, CW - PAD - gw / 2, 69, { px: 32, w: 800, align: 'center' });
+    function header(h) {
+      var pad = wide ? 36 : 40, ic = h - 40;
+      x.fillStyle = C.head; x.fillRect(0, 0, CWd, h); x.fillStyle = C.brand; x.fillRect(0, h, CWd, 4);
+      if (imgs._logo) { x.save(); p.rr(pad, 20, ic, ic, 14); x.clip(); x.drawImage(imgs._logo, pad, 20, ic, ic); x.restore(); }
+      var hx = pad + (imgs._logo ? ic + 18 : 0);
+      p.text(L('ホワサバ ツールラボ', 'Whiteout Survival Tool Lab'), hx, h / 2 - 8, { px: 22, w: 700, c: C.sub });
+      p.text(L('熊狩ダメージ 分析レポート', 'Bear Hunt Damage Report'), hx, h / 2 + 30, { px: 35, w: 800, max: CWd - hx - 330 });
+      var now = new Date(), ds = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate(), rx = CWd - pad;
+      if (d.gen) { var gt = L('第' + d.gen + '世代', 'Gen ' + d.gen), gw = p.width(gt, 28, 800) + 40; p.rr(rx - gw, h / 2 - 25, gw, 50, 25, C.panel2, C.line); p.text(gt, rx - gw / 2, h / 2 + 10, { px: 28, w: 800, align: 'center' }); rx -= gw + 18; }
+      p.text(ds, rx, h / 2 + 9, { px: 23, w: 500, c: C.sub, align: 'right' });
     }
-    p.text(ds, CW - PAD, 122, { px: 27, w: 500, c: C.sub, align: 'right' });
-    y = 152 + 28;
 
-    /* ① 予測ダメージ＋ぶれ */
-    var hasPos = !!(d.pos && d.pos.score), hasDist = !!d.dist;
-    var h1 = 250 + (hasDist ? 150 + 358 : 0);
-    p.panel(y, h1);
-    var X0 = PAD + PP, numW = IW - PP * 2 - (hasPos ? 290 : 0);
-    p.text(L('予測ダメージ（集結1回の期待値）', 'Estimated damage (expected, per rally)'), X0, y + 62, { px: 29, w: 700, c: C.sub, max: numW });
-    p.text(fmt(d.score), X0 - 4, y + 190, { px: 132, w: 800, max: numW, min: 70 });
-    if (hasPos) {
-      var bx = CW - PAD - PP - 262, rc = RANK_C[d.pos.rank] || C.gold;
-      p.rr(bx, y + 34, 262, 184, 22, C.panel2, C.line);
-      p.text(L('第' + d.pos.gen + '世代の中で', 'Within Gen ' + d.pos.gen), bx + 131, y + 76, { px: 25, w: 700, c: C.sub, align: 'center', max: 238 });
-      var sw = p.width(d.pos.score, 68, 800), lw = p.width(L('偏差値', 'Score'), 25, 700);
-      p.text(L('偏差値', 'Score'), bx + 131 - (sw + lw + 10) / 2, y + 148, { px: 25, w: 700, c: C.sub });
-      p.text(d.pos.score, bx + 131 - (sw + lw + 10) / 2 + lw + 10, y + 152, { px: 68, w: 800, c: rc });
-      p.text(L('ランク', 'Rank ') + d.pos.rank + '・' + (d.pos.top || ''), bx + 131, y + 196, { px: 26, w: 700, align: 'center', max: 238 });
+    /* 予測ダメージ（下振れ・上振れは小さく添えるだけ） */
+    function damage(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2;
+      p.text(L('予測ダメージ（集結1回の期待値）', 'Estimated damage (expected, per rally)'), ix, Y + 52, { px: 25, w: 700, c: C.sub, max: iw });
+      p.text(fmt(d.score), ix - 4, Y + h - (d.dist ? 66 : 40), { px: Math.min(124, h - 110), w: 800, max: iw, min: 60 });
+      if (d.dist) {
+        var cx = ix, seg = function (lb, v, col) { cx += p.text(lb, cx, Y + h - 26, { px: 21, w: 700, c: col }) + 8; cx += p.text(fmtM(v), cx, Y + h - 26, { px: 23, w: 800 }) + 26; };
+        seg(L('下振れ', 'Unlucky'), d.dist.p5, C.lo); seg(L('中央値', 'Median'), d.dist.p50, C.sub); seg(L('上振れ', 'Lucky'), d.dist.p95, C.hi);
+        if (cx < ix + iw - 250) p.text(L('（運によるぶれ・10回中9回の範囲）', '(luck range, 9 in 10 rallies)'), ix + iw, Y + h - 26, { px: 19, w: 500, c: C.dim, align: 'right', max: ix + iw - cx });
+      }
     }
-    var yy = y + 250;
-    if (hasDist) {
-      var ds2 = d.dist, cw3 = (IW - PP * 2 - 28) / 3;
-      [[L('下振れライン', 'Unlucky line'), ds2.p5, L('20回に1回はこれ以下', '1 in 20 falls below'), C.lo],
-       [L('ふつう（中央値）', 'Typical (median)'), ds2.p50, L('2回に1回はこれ以上', 'Half land above'), C.text],
-       [L('上振れライン', 'Lucky line'), ds2.p95, L('20回に1回はこれ以上', '1 in 20 goes above'), C.hi]].forEach(function (t3, n) {
-        var bx3 = X0 + n * (cw3 + 14);
-        p.rr(bx3, yy - 14, cw3, 136, 18, C.panel2);
-        x.fillStyle = t3[3]; x.beginPath(); x.arc(bx3 + 30, yy + 18, 8, 0, 7); x.fill();
-        p.text(t3[0], bx3 + 48, yy + 28, { px: 26, w: 700, c: t3[3], max: cw3 - 62 });
-        p.text(fmt(t3[1]), bx3 + 22, yy + 76, { px: 38, w: 800, max: cw3 - 40 });
-        p.text(t3[2], bx3 + 22, yy + 108, { px: 22, w: 500, c: C.sub, max: cw3 - 40, min: 18 });
-      });
-      yy += 150;
-      /* 分布の山 */
-      var gx = X0, gw2 = IW - PP * 2, gTop = yy + 92, gBot = yy + 278, dens = ds2.dens, nb = dens.length, bw = (ds2.x1 - ds2.x0) / nb;
-      var sx = function (v) { return gx + (v - ds2.x0) / (ds2.x1 - ds2.x0) * gw2; }, sy = function (v) { return gBot - v / ds2.max * (gBot - gTop); };
-      var area = function (a, b, col, al) {
-        x.beginPath(); var first = true, lastX = 0;
-        for (var j = 0; j < nb; j++) { var v = ds2.x0 + (j + .5) * bw; if (v < a || v > b) continue; var X = sx(v); if (first) { x.moveTo(X, gBot); first = false; } x.lineTo(X, sy(dens[j])); lastX = X; }
-        if (first) return; x.lineTo(lastX, gBot); x.closePath(); x.globalAlpha = al; x.fillStyle = col; x.fill(); x.globalAlpha = 1;
-      };
-      area(ds2.x0, ds2.x1, C.sub, .22); area(ds2.p5, ds2.p95, C.brand, .6);
-      x.beginPath(); for (i = 0; i < nb; i++) { var X = sx(ds2.x0 + (i + .5) * bw), Y = sy(dens[i]); i ? x.lineTo(X, Y) : x.moveTo(X, Y); }
-      x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = '#ffc08f'; x.stroke();
-      x.fillStyle = C.line; x.fillRect(gx, gBot, gw2, 2);
-      var mark = function (v, col, dash, lab) {
-        var X = sx(Math.min(ds2.x1, Math.max(ds2.x0, v)));
-        x.save(); x.strokeStyle = col; x.lineWidth = 3; if (dash) x.setLineDash([8, 7]); x.beginPath(); x.moveTo(X, gTop - 8); x.lineTo(X, gBot + 10); x.stroke(); x.restore();
-        var al = X < gx + 70 ? 'left' : X > gx + gw2 - 70 ? 'right' : 'center';
-        p.text(fmtM(v), X, gBot + 42, { px: 26, w: 800, c: col, align: al });
-        if (lab) p.text(lab, X, gBot + 70, { px: 21, w: 700, c: col, align: al });
-      };
-      mark(ds2.p5, C.lo, false, L('下振れ', 'Unlucky')); mark(ds2.p95, C.hi, false, L('上振れ', 'Lucky'));
-      var ex2 = sx(Math.min(ds2.x1, Math.max(ds2.x0, d.score)));
-      x.save(); x.strokeStyle = C.gold; x.lineWidth = 3; x.setLineDash([8, 7]); x.beginPath(); x.moveTo(ex2, gTop - 8); x.lineTo(ex2, gBot); x.stroke(); x.restore();
-      p.text(L('期待値 ', 'Expected ') + fmtM(d.score), ex2, gTop - 20, { px: 26, w: 800, c: C.gold, align: ex2 < gx + 130 ? 'left' : ex2 > gx + gw2 - 130 ? 'right' : 'center' });
-      p.text(L('ダメージの出やすさ', 'How likely each result is'), gx, yy + 22, { px: 24, w: 700, c: C.sub });
-      p.text(L('色の濃い範囲に10回中9回', '9 in 10 rallies land in the shaded range'), gx + gw2, yy + 22, { px: 22, w: 500, c: C.sub, align: 'right', max: gw2 - 330 });
-    }
-    y += h1 + 24;
 
-    /* ② 世代内ポジション分析（集計が出ている世代だけ） */
-    var M = d.pos && d.pos.full ? d.pos.full : null;
-    if (M) {
-      var G = L('第' + M.gen + '世代', 'Gen ' + M.gen), rkc = M.rk.c, PW = IW - PP * 2, hA = 214, hB = 496, hC = 150, hP = 96 + hA + hB + hC + 86;
-      p.panel(y, hP); var ptl = L('世代内ポジション分析', 'Position in your generation'); p.title(ptl, X0, y + 62);
-      p.text(G + L('・利用データ ' + M.n + '人', ' · ' + M.n + ' players') + (M.upd ? L('・' + M.upd + ' 更新', ' · updated ' + M.upd) : ''), CW - PAD - PP, y + 60, { px: 22, w: 500, c: C.sub, align: 'right', max: PW - p.width(ptl, 32, 800) - 30, min: 15 });
+    /* 世代内ポジション: 偏差値・ランク・分布図と現在地（この画像の主役） */
+    function position(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2, G = L('第' + M.gen + '世代', 'Gen ' + M.gen), rkc = M.rk.c;
+      var tw = ttl(L('世代内ポジション分析', 'Position in your generation'), ix, Y + 52);
+      p.text(G + L('・利用データ ' + M.n + '人', ' · ' + M.n + ' players') + (M.upd ? L('・' + M.upd + ' 更新', ' · updated ' + M.upd) : ''), ix + iw, Y + 50, { px: 20, w: 500, c: C.sub, align: 'right', max: iw - tw - 24, min: 14 });
       /* いまの位置 */
-      var ay = y + 96;
-      p.rr(X0, ay, 156, 156, 32, C.panel2, rkc);
-      p.text(M.rk.k, X0 + 78, ay + (M.rk.k.length > 1 ? 104 : 110), { px: M.rk.k.length > 1 ? 76 : 96, w: 800, c: rkc, align: 'center' });
-      p.text(G + L('の利用者の中で', ' players'), X0 + 184, ay + 30, { px: 24, w: 700, c: C.sub, max: 300 });
-      var lbw = p.text(L('偏差値', 'Score'), X0 + 184, ay + 128, { px: 28, w: 700, c: C.sub });
-      p.text(M.scoreTxt, X0 + 196 + lbw, ay + 134, { px: 90, w: 800, c: rkc });
-      var RX2 = X0 + 548, RW = PW - 548;
-      p.text(L('ランク', 'Rank ') + M.rk.k, RX2, ay + 34, { px: 30, w: 800 });
-      p.text(M.nextTxt, RX2 + RW, ay + 32, { px: 23, w: 700, c: C.sub, align: 'right', max: RW - 150, min: 16 });
-      p.bar(RX2, ay + 50, RW, 16, M.prog, rkc);
-      var chx = RX2;
-      [[M.topTxt, C.gold, '#0e1220'], [M.posTxt, C.panel2, C.text]].forEach(function (c) {
-        var w = Math.min(p.width(c[0], 22, 800) + 32, RW - (chx - RX2));
-        p.rr(chx, ay + 86, w, 46, 23, c[1]); p.text(c[0], chx + w / 2, ay + 117, { px: 22, w: 800, c: c[2], align: 'center', max: w - 22, min: 15 }); chx += w + 10;
+      var ay = Y + 76, E = 132;
+      p.rr(ix, ay, E, E, 28, C.panel2, rkc);
+      p.text(M.rk.k, ix + E / 2, ay + (M.rk.k.length > 1 ? 88 : 94), { px: M.rk.k.length > 1 ? 64 : 84, w: 800, c: rkc, align: 'center' });
+      p.text(G + L('の利用者の中で', ' players'), ix + E + 26, ay + 30, { px: 23, w: 700, c: C.sub, max: iw - E - 26 });
+      var lbw = p.text(L('偏差値', 'Score'), ix + E + 26, ay + 116, { px: 27, w: 700, c: C.sub });
+      var scw = p.text(M.scoreTxt, ix + E + 38 + lbw, ay + 124, { px: 96, w: 800, c: rkc });
+      /* 右側に余裕があれば、次のランクまでの残りをバーで */
+      var rx = ix + E + 38 + lbw + scw + 36, rw = ix + iw - rx;
+      if (rw >= 300) {
+        p.text(L('ランク', 'Rank ') + M.rk.k, rx, ay + 62, { px: 27, w: 800 });
+        p.text(M.nextTxt, rx + rw, ay + 60, { px: 21, w: 700, c: C.sub, align: 'right', max: rw - 130, min: 14 });
+        p.bar(rx, ay + 78, rw, 14, M.prog, rkc);
+        p.text(L('ダメージ約+' + Math.max(1, Math.round(M.step * 100)) + '%で偏差値+1', 'About +' + Math.max(1, Math.round(M.step * 100)) + '% damage = +1 score'), rx, ay + 122, { px: 20, w: 500, c: C.sub, max: rw, min: 14 });
+      }
+      var cy = ay + E + 18, chx = ix, chips = [[M.topTxt, C.gold, '#0e1220'], [M.posTxt, C.panel2, C.text]];
+      if (rw < 300) chips.push([M.nextTxt, C.panel2, C.sub]);
+      chips.forEach(function (c) {
+        var cw = Math.min(p.width(c[0], 23, 800) + 34, ix + iw - chx); if (cw < 80) return;
+        p.rr(chx, cy, cw, 46, 23, c[1]); p.text(c[0], chx + cw / 2, cy + 32, { px: 23, w: 800, c: c[2], align: 'center', max: cw - 22, min: 14 }); chx += cw + 10;
       });
-      p.lines(p.wrap(L('この世代では、ダメージが約' + Math.max(1, Math.round(M.step * 100)) + '%伸びるごとに偏差値が1上がります。', 'In this generation, about +' + Math.max(1, Math.round(M.step * 100)) + '% damage raises the score by 1.'), RW, 21, 500, 2), RX2, ay + 166, 30, { px: 21, w: 500, c: C.sub });
-      /* 分布とあなたの位置 */
-      var by2 = ay + hA, pt = by2 + 178, pb = by2 + 368, ph = pb - pt;
-      x.fillStyle = C.line; x.fillRect(X0, by2 - 6, PW, 2);
-      p.text(G + L('の分布とあなたの位置', ': distribution and you'), X0, by2 + 40, { px: 25, w: 800, max: PW - 380 });
-      var lgx = X0 + PW;
-      lgx -= p.text(L('目安の線', 'Guide curve'), lgx, by2 + 38, { px: 21, w: 500, c: C.sub, align: 'right' }); x.fillStyle = '#9fb0d8'; x.fillRect(lgx - 44, by2 + 28, 34, 4); lgx -= 64;
-      lgx -= p.text(L('実際の人数', 'Players'), lgx, by2 + 38, { px: 21, w: 500, c: C.sub, align: 'right' }); p.rr(lgx - 32, by2 + 18, 22, 22, 5, '#3d4a73');
-      var SX = function (sc) { return X0 + (Math.min(80, Math.max(20, sc)) - 20) / 60 * PW; };
+      /* 3つのライン（高さに余裕があるときは枠、無いときは1行） */
+      var kTile = h >= 860, kh = kTile ? 126 : 40, ky = Y + h - 24 - kh;
+      var K = [[L('世代の中央値', 'Gen. median'), M.med], [L('上位25%ライン', 'Top 25% line'), M.p75], [L('上位10%ライン', 'Top 10% line'), M.p90]], kw = (iw - 24) / 3;
+      K.forEach(function (k3, n) {
+        var bx = ix + n * (kw + 12), sb = M.kpiSub(k3[1]);
+        if (kTile) {
+          p.rr(bx, ky, kw, kh, 16, C.panel2);
+          p.text(k3[0], bx + 18, ky + 36, { px: 21, w: 700, c: C.sub, max: kw - 36, min: 14 });
+          p.text(M.fmt.M(k3[1]), bx + 18, ky + 80, { px: 36, w: 800, max: kw - 36 });
+          p.text(sb.t, bx + 18, ky + 110, { px: 20, w: 800, c: sb.ok ? C.good : C.gold, max: kw - 36, min: 13 });
+        } else {
+          var a = p.text([L('中央値', 'Median'), L('上位25%', 'Top 25%'), L('上位10%', 'Top 10%')][n], bx, ky + 28, { px: 20, w: 700, c: C.sub }) + 8;
+          a += p.text(M.fmt.M(k3[1]), bx + a, ky + 28, { px: 24, w: 800 }) + 10;
+          p.text(sb.t, bx + a, ky + 28, { px: 20, w: 800, c: sb.ok ? C.good : C.gold, max: kw - a, min: 15 });
+        }
+      });
+      /* 分布図 */
+      var by = cy + 46 + 22, bh = ky - 20 - by;
+      x.fillStyle = C.line; x.fillRect(ix, by - 10, iw, 2);
+      p.text(G + L('の分布とあなたの位置', ': distribution and you'), ix, by + 26, { px: 22, w: 800, max: iw - 330 });
+      var lgx = ix + iw;
+      lgx -= p.text(L('目安の線', 'Guide curve'), lgx, by + 25, { px: 19, w: 500, c: C.sub, align: 'right' }); x.fillStyle = '#9fb0d8'; x.fillRect(lgx - 40, by + 16, 30, 4); lgx -= 58;
+      lgx -= p.text(L('実際の人数', 'Players'), lgx, by + 25, { px: 19, w: 500, c: C.sub, align: 'right' }); p.rr(lgx - 30, by + 7, 20, 20, 5, '#3d4a73');
+      var pt = by + 150, pb = by + bh - 112, ph = pb - pt;
+      var SX = function (sc) { return ix + (Math.min(80, Math.max(20, sc)) - 20) / 60 * iw; };
       var curve = function (sc) { var z = (sc - 50) / 10; return M.n * 0.5 * Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI); };
-      var maxY = curve(50); M.hist.forEach(function (b) { if (b.n > maxY) maxY = b.n; }); maxY *= 1.12;
+      var maxY = curve(50); M.hist.forEach(function (b) { if (b.n > maxY) maxY = b.n; }); maxY *= 1.1;
       var myBin = Math.min(11, Math.max(0, Math.floor((M.score - 20) / 5)));
-      M.hist.forEach(function (b, n) { if (!b.n) return; var bh = Math.max(3, b.n / maxY * ph); p.rr(SX(b.lo) + 3, pb - bh, PW * 5 / 60 - 6, bh, 6, n === myBin ? C.gold : '#3d4a73'); });
+      M.hist.forEach(function (b, n) { if (!b.n) return; var hh = Math.max(3, b.n / maxY * ph); p.rr(SX(b.lo) + 3, pb - hh, iw * 5 / 60 - 6, hh, 6, n === myBin ? C.gold : '#3d4a73'); });
       x.beginPath(); for (var sc = 20; sc <= 80; sc++) { var cxp = SX(sc), cyp = pb - curve(sc) / maxY * ph; sc === 20 ? x.moveTo(cxp, cyp) : x.lineTo(cxp, cyp); }
       x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = '#9fb0d8'; x.stroke();
-      x.fillStyle = C.line; x.fillRect(X0, pb, PW, 2);
+      x.fillStyle = C.line; x.fillRect(ix, pb, iw, 2);
       var mks = [[L('中央値', 'Median'), M.med], [L('上位25%', 'Top 25%'), M.p75], [L('上位10%', 'Top 10%'), M.p90]].map(function (a) { return { lb: a[0], x: SX(M.scoreOf(a[1])) }; }).sort(function (a, b) { return a.x - b.x; }), prevM = null;
+      var ux = SX(M.score);
       mks.forEach(function (a) {
-        a.low = !!(prevM && a.x - prevM.x < 130 && !prevM.low); prevM = a;
-        x.save(); x.strokeStyle = C.sub; x.lineWidth = 2; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(a.x, pt - (a.low ? 8 : 34)); x.lineTo(a.x, pb); x.stroke(); x.restore();
-        p.text(a.lb, a.x, pt - (a.low ? 16 : 42), { px: 21, w: 700, c: C.sub, align: a.x < X0 + 60 ? 'left' : a.x > X0 + PW - 60 ? 'right' : 'center' });
+        a.low = !!(prevM && a.x - prevM.x < 120 && !prevM.low); prevM = a;
+        x.save(); x.strokeStyle = C.sub; x.lineWidth = 2; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(a.x, pt - (a.low ? 8 : 32)); x.lineTo(a.x, pb); x.stroke(); x.restore();
+        var near = Math.abs(a.x - ux) < 62, al = near ? (a.x >= ux ? 'left' : 'right') : a.x < ix + 60 ? 'left' : a.x > ix + iw - 60 ? 'right' : 'center';
+        p.text(a.lb, a.x + (near ? (a.x >= ux ? 8 : -8) : 0), pt - (a.low ? 15 : 39), { px: 20, w: 700, c: C.sub, align: al });
       });
-      var ux = SX(M.score), uy = pb - curve(Math.min(80, Math.max(20, M.score))) / maxY * ph, ul = L('あなた ', 'You ') + M.fmt.M(M.dmg), uw = p.width(ul, 24, 800) + 32, ulx = Math.min(X0 + PW - uw, Math.max(X0, ux - uw / 2));
-      x.fillStyle = C.gold; x.fillRect(ux - 2, pt - 70, 4, pb - pt + 70);
-      p.rr(ulx, pt - 112, uw, 44, 22, C.gold); p.text(ul, ulx + uw / 2, pt - 81, { px: 24, w: 800, c: '#0e1220', align: 'center' });
+      var uy = pb - curve(Math.min(80, Math.max(20, M.score))) / maxY * ph, ul = L('あなた ', 'You ') + M.fmt.M(M.dmg), uw = p.width(ul, 25, 800) + 34, ulx = Math.min(ix + iw - uw, Math.max(ix, ux - uw / 2));
+      x.fillStyle = C.gold; x.fillRect(ux - 2, pt - 66, 4, pb - pt + 66);
+      p.rr(ulx, pt - 110, uw, 46, 23, C.gold); p.text(ul, ulx + uw / 2, pt - 78, { px: 25, w: 800, c: '#0e1220', align: 'center' });
       x.beginPath(); x.arc(ux, uy, 10, 0, 7); x.fillStyle = C.gold; x.fill(); x.lineWidth = 4; x.strokeStyle = C.panel; x.stroke();
-      [30, 40, 50, 60, 70].forEach(function (v) { p.text(String(v), SX(v), pb + 34, { px: 24, w: 800, align: 'center' }); p.text(M.fmt.M(M.dmgAt(v)), SX(v), pb + 62, { px: 20, w: 500, c: C.sub, align: 'center' }); });
-      p.text(L('偏差値', 'Score'), X0, pb + 34, { px: 20, w: 500, c: C.sub });
-      var RK = [['D', 20, 35, RANK_C.D], ['C', 35, 45, RANK_C.C], ['B', 45, 55, RANK_C.B], ['A', 55, 65, RANK_C.A], ['S', 65, 70, RANK_C.S], ['SS', 70, 80, RANK_C.SS]], sy2 = pb + 82;
-      RK.forEach(function (r) {
-        var on = r[0] === M.rk.k, rx = SX(r[1]) + 2, rw = SX(r[2]) - SX(r[1]) - 4;
-        x.globalAlpha = on ? 1 : .28; p.rr(rx, sy2, rw, 36, 8, r[3]); x.globalAlpha = 1;
-        p.text(r[0], rx + rw / 2, sy2 + 27, { px: 22, w: 800, c: on ? '#0e1220' : C.text, align: 'center' });
+      [30, 40, 50, 60, 70].forEach(function (v) { p.text(String(v), SX(v), pb + 32, { px: 23, w: 800, align: 'center' }); p.text(M.fmt.M(M.dmgAt(v)), SX(v), pb + 58, { px: 19, w: 500, c: C.sub, align: 'center' }); });
+      p.text(L('偏差値', 'Score'), ix, pb + 32, { px: 18, w: 500, c: C.sub });
+      RK_ALL.forEach(function (r) {
+        var on = r[0] === M.rk.k, rx2 = SX(r[1]) + 2, rw2 = SX(r[2]) - SX(r[1]) - 4, col = RANK_C[r[0]];
+        x.globalAlpha = on ? 1 : .28; p.rr(rx2, pb + 74, rw2, 34, 8, col); x.globalAlpha = 1;
+        p.text(r[0], rx2 + rw2 / 2, pb + 99, { px: 21, w: 800, c: on ? '#0e1220' : C.text, align: 'center' });
       });
-      /* 3つのライン */
-      var ky = by2 + hB, kw = (PW - 28) / 3;
-      [[L('世代の中央値', 'Generation median'), M.med], [L('上位25%ライン', 'Top 25% line'), M.p75], [L('上位10%ライン', 'Top 10% line'), M.p90]].forEach(function (k3, n) {
-        var bx = X0 + n * (kw + 14), sb = M.kpiSub(k3[1]);
-        p.rr(bx, ky, kw, 132, 18, C.panel2);
-        p.text(k3[0], bx + 22, ky + 38, { px: 23, w: 700, c: C.sub, max: kw - 44 });
-        p.text(M.fmt.M(k3[1]), bx + 22, ky + 86, { px: 40, w: 800 });
-        p.text(sb.t, bx + 22, ky + 118, { px: 22, w: 800, c: sb.ok ? C.good : C.gold, max: kw - 44, min: 16 });
-      });
-      p.lines(p.wrap(L('偏差値・ランク・順位は、このツールの利用データ（全員同じ条件にそろえた予測ダメージ）から出した目安です。ゲーム内の公式ランキングではありません。', 'Score, rank and position are estimates from this tool\u2019s usage data (same conditions for everyone) \u2014 not an official in-game ranking.'), PW, 20, 500, 2), X0, ky + hC + 22, 28, { px: 20, w: 500, c: C.dim });
-      y += hP + 24;
-
-      /* 次の目標まで ／ 要素別の位置（左右に並べる。要素別が無いときは目標だけを全幅で） */
-      var FF2 = M.F && M.F.rows && M.F.rows.length ? M.F : null, gw3 = FF2 ? (IW - 24) / 2 : IW, giw = gw3 - PP * 2, FX = PAD + gw3 + 24;
-      var advL = M.adv ? p.wrap(L('いちばん伸びる一手（+' + M.adv.gain.toFixed(1) + '%）で、偏差値は ' + M.scoreTxt + ' → ' + M.adv.scoreTxt + (M.adv.pos < M.pos ? '、順位は ' + M.pos + '位 → ' + M.adv.pos + '位相当' : '') + ' に上がる見込みです。',
-        'The best next step (+' + M.adv.gain.toFixed(1) + '%) would lift your score ' + M.scoreTxt + ' \u2192 ' + M.adv.scoreTxt + (M.adv.pos < M.pos ? ' and your position #' + M.pos + ' \u2192 about #' + M.adv.pos : '') + '.'), giw - 32, 22, 700, 4) : [];
-      var facL = FF2 ? p.wrap(FF2.weak ? L('いちばん差がついているのは「' + FF2.weak.name.replace(/（.*$/, '') + '」です。', 'The biggest gap is in ' + FF2.weak.name.replace(/\s*\(.*$/, '').toLowerCase() + '.') : L('比べられる要素は、どれも世代の真ん中以上です。', 'Every comparable factor is at or above the middle of your generation.'), giw - 32, 22, 700, 3) : [];
-      var hG = 96 + M.goals.length * 104 + (advL.length ? advL.length * 32 + 44 : 0) + 14, hF = FF2 ? 96 + FF2.rows.length * 104 + facL.length * 32 + 44 + 14 : 0, hGF = Math.max(hG, hF);
-      p.panel(y, hGF, PAD, gw3); p.title(L('次の目標まで', 'Next goals'), X0, y + 62);
-      M.goals.forEach(function (gl, n) {
-        var gy = y + 96 + n * 104, nd = M.need(gl.d);
-        if (n) { x.fillStyle = C.line; x.fillRect(X0, gy, giw, 2); }
-        var ndw = p.text(nd || L('達成', 'Reached'), X0 + giw, gy + 40, { px: 24, w: 800, c: nd ? C.gold : C.good, align: 'right' });
-        p.text(gl.name, X0, gy + 40, { px: 27, w: 800, max: giw - ndw - 16, min: 18 });
-        p.bar(X0, gy + 54, giw, 12, Math.min(1, M.dmg / gl.d), nd ? C.gold : C.good);
-        p.text(M.fmt.M(gl.d) + (gl.sub ? L('（', ' (') + gl.sub + L('）', ')') : ''), X0, gy + 92, { px: 21, w: 500, c: C.sub, max: giw });
-      });
-      if (advL.length) { var gy2 = y + 96 + M.goals.length * 104 + 8; p.rr(X0 - 6, gy2, giw + 12, advL.length * 32 + 26, 14, C.panel2); p.lines(advL, X0 + 12, gy2 + 34, 32, { px: 22, w: 700, c: C.good }); }
-      if (FF2) {
-        p.panel(y, hGF, FX, gw3); p.title(L('要素別の位置', 'Position by factor'), FX + PP, y + 62);
-        FF2.rows.forEach(function (r, n) {
-          var fy = y + 96 + n * 104, fx = FX + PP, col = r.weak ? C.warn : C.hi;
-          if (n) { x.fillStyle = C.line; x.fillRect(fx, fy, giw, 2); }
-          if (r.p == null) { p.text(r.name, fx, fy + 40, { px: 27, w: 800, max: giw }); p.lines(p.wrap(r.det, giw, 20, 500, 2), fx, fy + 70, 26, { px: 20, w: 500, c: C.sub }); return; }
-          var tw2 = p.text(M.fmt.top(100 - r.p), fx + giw, fy + 40, { px: 24, w: 800, c: col, align: 'right' });
-          var nw = p.text(r.name.replace(/（.*$/, '').replace(/\s*\(.*$/, ''), fx, fy + 40, { px: 27, w: 800, max: giw - tw2 - (r.weak ? 110 : 16), min: 17 });
-          if (r.weak) { var wl = L('伸びしろ', 'Grow'), ww = p.width(wl, 19, 800) + 20; p.rr(fx + nw + 10, fy + 14, ww, 32, 16, C.warn); p.text(wl, fx + nw + 10 + ww / 2, fy + 37, { px: 19, w: 800, c: '#0e1220', align: 'center' }); }
-          p.bar(fx, fy + 54, giw, 12, r.p / 100, col);
-          p.text(r.det, fx, fy + 92, { px: 21, w: 500, c: C.sub, max: giw, min: 14 });
-        });
-        var fy2 = y + 96 + FF2.rows.length * 104 + 8; p.rr(FX + PP - 6, fy2, giw + 12, facL.length * 32 + 26, 14, C.panel2); p.lines(facL, FX + PP + 12, fy2 + 34, 32, { px: 22, w: 700, c: FF2.weak ? C.warn : C.good });
-      }
-      y += hGF + 24;
     }
 
-    /* ③ 編成（集計があれば、同じ世代での採用率も添える） */
-    var AD = M && M.A && (M.A.lead.length || M.A.join.length) ? M.A : null, adOf = function (list, id) { if (!AD) return null; for (var q = 0; q < list.length; q++) if (list[q].id === id) return list[q]; return null; };
-    var adTxt = function (o) { return o && o.pct != null ? L('採用率 ', 'Used by ') + M.fmt.pct(o.pct) + (o.rank ? L('・', ' · ') + M.fmt.ord(o.rank) : '') : ''; };
-    var combos = [];
-    if (AD) {
-      var cb = function (lb, c) { combos.push([lb, c.pct == null ? '—' : M.fmt.pct(c.pct), c.rank ? M.fmt.ord(c.rank) : (c.lim ? L('上位' + c.lim + '位以外', 'outside top ' + c.lim) : '')]); };
-      if (AD.comp) cb(L('集結主3人の組み合わせ', 'This leader trio'), AD.comp);
-      if (AD.set) cb(L('参加者' + AD.set.k + '人の組み合わせ', 'This joiner set'), AD.set);
-      if (AD.ratio) { if (AD.ratio.rank) cb(L('兵士の比率 ', 'Troop ratio ') + AD.ratio.key, AD.ratio); else combos.push([L('兵士の比率 ', 'Troop ratio ') + AD.ratio.key, '—', L('最多は ', 'most common: ') + AD.ratio.best.key + L('（', ' (') + M.fmt.pct(AD.ratio.best.pct) + L('）', ')')]); }
-    }
-    var basisL = AD && M.basis ? p.wrap(M.basis, IW - PP * 2, 21, 500, 2) : [];
-    var nJ = d.joiners.length, LY = 132, LH = AD ? 190 : 158, JH = nJ ? 64 + (AD ? 124 : 104) : 0, CH = combos.length ? 136 : 0, BH = basisL.length ? basisL.length * 30 + 14 : 0;
-    var h2 = LY + LH + JH + CH + BH + 18;
-    p.panel(y, h2); p.title(AD ? L('編成と採用率', 'Lineup & how common it is') : L('編成', 'Lineup'), X0, y + 62);
-    p.text(L('集結主', 'Rally leaders'), X0, y + 112, { px: 25, w: 700, c: C.sub });
-    var lw3 = (IW - PP * 2) / 3;
-    d.leaders.slice(0, 3).forEach(function (hh, n) {
-      var cx = X0 + n * lw3 + 58, cy = y + LY + 66, cc = CLS[hh.cls] || ['', C.line], tx = cx + 74, tw = lw3 - 58 - 74 - 14;
-      face(x, imgs[hh.id], cx, cy, 56, cc[1], hh.name);
-      p.text(hh.name, tx, cy - 30, { px: 31, w: 800, max: tw, min: 21 });
-      p.text(cc[0], tx, cy + 1, { px: 23, w: 700, c: cc[1], max: tw });
-      p.text(L('スキル Lv', 'Skill Lv') + hh.lv, tx, cy + 30, { px: 23, w: 500, c: C.sub, max: tw });
-      p.text(L('専用装備 Lv', 'Gear Lv') + hh.gear, tx, cy + 59, { px: 23, w: 500, c: C.sub, max: tw });
-      var at = adTxt(adOf(AD ? AD.lead : [], hh.id));
-      if (at) { p.rr(cx - 58, cy + 76, lw3 - 14, 40, 20, C.panel2); p.text(at, cx - 58 + (lw3 - 14) / 2, cy + 105, { px: 23, w: 800, c: C.gold, align: 'center', max: lw3 - 40 }); }
-    });
-    var ly2 = y + LY + LH;
-    if (nJ) {
-      var jy = ly2;
-      x.fillStyle = C.line; x.fillRect(X0, jy, IW - PP * 2, 2);
-      p.text(L('参加者（乗せ英雄）', 'Joiners'), X0, jy + 44, { px: 25, w: 700, c: C.sub });
-      var jw = (IW - PP * 2) / 4;
-      d.joiners.slice(0, 4).forEach(function (hh, n) {
-        var cx = X0 + n * jw + 42, cy = jy + 64 + 44, cc = CLS[hh.cls] || ['', C.line], tx = cx + 54, tw = jw - 42 - 54 - 8;
-        face(x, imgs[hh.id], cx, cy, 40, cc[1], hh.name);
-        p.text(hh.name, tx, cy - 4, { px: 25, w: 800, max: tw, min: 17 });
-        p.text('Lv' + hh.lv, tx, cy + 28, { px: 22, w: 500, c: C.sub });
-        var at = adTxt(adOf(AD ? AD.join : [], hh.id));
-        if (at) p.text(at, cx - 42, cy + 72, { px: 21, w: 800, c: C.gold, max: jw - 10, min: 16 });
+    /* 集計が無い世代: 偏差値の代わりに、ダメージの出やすさの図 */
+    function distPanel(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2;
+      ttl(L('集結1回のダメージの出やすさ', 'How damage per rally is distributed'), ix, Y + 52, iw);
+      var note = d.gen ? L('第' + d.gen + '世代の偏差値は、利用データがそろい次第ここに表示されます。', 'The Gen ' + d.gen + ' score will appear here once enough usage data is collected.') : '';
+      var nl = note ? p.wrap(note, iw, 20, 500, 2) : [];
+      p.lines(nl, ix, Y + h - 24 - (nl.length - 1) * 28, 28, { px: 20, w: 500, c: C.dim });
+      var ds = d.dist; if (!ds) { p.text(L('確率で発動するスキルが無いため、ダメージは毎回ほぼ同じです。', 'No chance-based skills: damage is nearly the same every rally.'), ix, Y + 110, { px: 23, w: 500, c: C.sub, max: iw }); return; }
+      var cw3 = (iw - 24) / 3, ty = Y + 78;
+      [[L('下振れライン', 'Unlucky line'), ds.p5, C.lo], [L('ふつう（中央値）', 'Typical (median)'), ds.p50, C.text], [L('上振れライン', 'Lucky line'), ds.p95, C.hi]].forEach(function (t3, n) {
+        var bx = ix + n * (cw3 + 12); p.rr(bx, ty, cw3, 96, 16, C.panel2);
+        p.text(t3[0], bx + 18, ty + 36, { px: 21, w: 700, c: t3[2], max: cw3 - 36, min: 14 }); p.text(fmt(t3[1]), bx + 18, ty + 78, { px: 31, w: 800, max: cw3 - 36 });
       });
-      ly2 += JH;
+      var gBot = Y + h - 24 - nl.length * 28 - 86, gTop = Math.max(ty + 96 + 70, gBot - 440), dens = ds.dens, nb = dens.length, bw = (ds.x1 - ds.x0) / nb;
+      var sx = function (v) { return ix + (v - ds.x0) / (ds.x1 - ds.x0) * iw; }, sy = function (v) { return gBot - v / ds.max * (gBot - gTop); };
+      var area = function (a, b, col, al) {
+        x.beginPath(); var first = true, lastX = 0;
+        for (var j = 0; j < nb; j++) { var v = ds.x0 + (j + .5) * bw; if (v < a || v > b) continue; var XX = sx(v); if (first) { x.moveTo(XX, gBot); first = false; } x.lineTo(XX, sy(dens[j])); lastX = XX; }
+        if (first) return; x.lineTo(lastX, gBot); x.closePath(); x.globalAlpha = al; x.fillStyle = col; x.fill(); x.globalAlpha = 1;
+      };
+      area(ds.x0, ds.x1, C.sub, .22); area(ds.p5, ds.p95, C.brand, .6);
+      x.beginPath(); for (var i = 0; i < nb; i++) { var XX = sx(ds.x0 + (i + .5) * bw), YY = sy(dens[i]); i ? x.lineTo(XX, YY) : x.moveTo(XX, YY); }
+      x.lineWidth = 4; x.lineJoin = 'round'; x.strokeStyle = '#ffc08f'; x.stroke(); x.fillStyle = C.line; x.fillRect(ix, gBot, iw, 2);
+      var mark = function (v, col, lab) {
+        var XX = sx(Math.min(ds.x1, Math.max(ds.x0, v))), al = XX < ix + 70 ? 'left' : XX > ix + iw - 70 ? 'right' : 'center';
+        x.fillStyle = col; x.fillRect(XX - 1.5, gTop - 8, 3, gBot - gTop + 18);
+        p.text(fmtM(v), XX, gBot + 40, { px: 24, w: 800, c: col, align: al }); p.text(lab, XX, gBot + 66, { px: 19, w: 700, c: col, align: al });
+      };
+      mark(ds.p5, C.lo, L('下振れ', 'Unlucky')); mark(ds.p95, C.hi, L('上振れ', 'Lucky'));
+      var ex2 = sx(Math.min(ds.x1, Math.max(ds.x0, d.score)));
+      x.save(); x.strokeStyle = C.gold; x.lineWidth = 3; x.setLineDash([8, 7]); x.beginPath(); x.moveTo(ex2, gTop - 8); x.lineTo(ex2, gBot); x.stroke(); x.restore();
+      p.text(L('期待値 ', 'Expected ') + fmtM(d.score), ex2, gTop - 20, { px: 24, w: 800, c: C.gold, align: 'center' });
     }
-    if (combos.length) {
-      var cwd = (IW - PP * 2 - (combos.length - 1) * 14) / combos.length;
-      combos.forEach(function (c, n) {
-        var bx = X0 + n * (cwd + 14);
-        p.rr(bx, ly2 + 6, cwd, 116, 18, C.panel2);
-        p.text(c[0], bx + 20, ly2 + 44, { px: 22, w: 700, c: C.sub, max: cwd - 40, min: 16 });
-        var vw = p.text(c[1], bx + 20, ly2 + 96, { px: 38, w: 800, max: cwd - 40 });
-        if (c[2]) p.text(c[2], bx + 34 + vw, ly2 + 94, { px: 23, w: 800, c: C.gold, max: cwd - 54 - vw, min: 15 });
-      });
-      ly2 += CH;
-    }
-    if (basisL.length) p.lines(basisL, X0, ly2 + 36, 30, { px: 21, w: 500, c: C.sub });
-    y += h2 + 24;
 
-    /* ④ 兵種別 */
-    var tot = (d.per.inf + d.per.lan + d.per.mks) || 1, h3 = 96 + 44 + 30 + 48 + 3 * 76 + 14;
-    p.panel(y, h3); p.title(L('兵種別のダメージ', 'Damage by troop type'), X0, y + 62);
-    var bx0 = X0, bwAll = IW - PP * 2, by = y + 92, acc = 0;
-    p.rr(bx0, by, bwAll, 40, 12, C.panel2);
-    x.save(); p.rr(bx0, by, bwAll, 40, 12); x.clip();
-    ['inf', 'lan', 'mks'].forEach(function (c) { var w = bwAll * d.per[c] / tot; x.fillStyle = CLS[c][1]; x.fillRect(bx0 + acc, by, Math.max(0, w - 3), 40); acc += w; });
-    x.restore();
-    var col = [X0 + 34, X0 + 310, X0 + 450, X0 + 590, X0 + 806, X0 + bwAll], ty = by + 40 + 30 + 30;
-    [[L('兵数', 'Troops'), 1], [L('攻撃力', 'Attack'), 2], [L('殺傷力', 'Lethality'), 3], [L('ダメージ', 'Damage'), 4], [L('割合', 'Share'), 5]].forEach(function (hd) { p.text(hd[0], col[hd[1]], ty, { px: 23, w: 700, c: C.sub, align: 'right' }); });
-    ['inf', 'lan', 'mks'].forEach(function (c, n) {
-      var ry = ty + 18 + n * 76, cc = CLS[c], tt = d.tot[c] || {}, cnt = num(d.f[{ inf: 'nInf', lan: 'nLan', mks: 'nMks' }[c]]);
-      x.fillStyle = C.line; x.fillRect(X0, ry, bwAll, 2);
-      x.fillStyle = cc[1]; p.rr(X0, ry + 26, 20, 28, 6, cc[1]);
-      p.text(cc[0], col[0], ry + 51, { px: 31, w: 800, c: cc[1], max: 170 });
-      p.text(fmt(cnt), col[1], ry + 51, { px: 28, w: 500, align: 'right', max: 140 });
-      p.text(fmt(tt.a) + '%', col[2], ry + 51, { px: 28, w: 500, align: 'right' });
-      p.text(fmt(tt.l) + '%', col[3], ry + 51, { px: 28, w: 500, align: 'right' });
-      p.text(fmt(d.per[c]), col[4], ry + 52, { px: 34, w: 800, align: 'right', max: 204 });
-      var pc = d.per[c] / tot * 100;
-      p.text((pc >= 10 || pc === 0 ? Math.round(pc) : pc.toFixed(1)) + '%', col[5], ry + 51, { px: 30, w: 800, c: cc[1], align: 'right' });
-    });
-    y += h3 + 24;
-
-    /* ⑤ 倍率 と ステータス（左右に並べる） */
-    var hw = (IW - 24) / 2, RX = PAD + hw + 24, kv = [[L('兵種Tier', 'Troop tier'), d.tier], [L('火晶レベル', 'Fire Crystal'), d.fc], [L('兵士の合計', 'Total troops'), fmt(num(d.f.totalTroops))],
-      [L('比率（盾:槍:弓）', 'Ratio (Inf:Lan:Mks)'), [d.f.rI, d.f.rL, d.f.rM].map(function (v) { return v === '' || v == null ? '—' : v; }).join(' : ')]].concat(d.extras);
-    var h4 = Math.max(96 + 3 * 98 + 6, 96 + kv.length * 56 + 14);
-    p.panel(y, h4, PAD, hw); p.panel(y, h4, RX, hw);
-    p.title(L('スキル・装備の効果', 'Skill & gear effect'), X0, y + 62);
-    var muls = [[L('集結主スキル', 'Leader skills'), d.mL], [L('参加者スキル', 'Joiner skills'), d.mJ], [L('罠・専用装備', 'Trap & gear'), d.mX]], mx = Math.max(2, d.mL || 0, d.mJ || 0, d.mX || 0);
-    muls.forEach(function (m, n) {
-      var my = y + 96 + n * 98, v = m[1] || 1;
-      p.text(m[0], X0, my + 34, { px: 27, w: 700, c: C.sub, max: hw - PP * 2 - 150 });
-      p.text('×' + v.toFixed(2), PAD + hw - PP, my + 38, { px: 40, w: 800, align: 'right' });
-      p.bar(X0, my + 56, hw - PP * 2, 14, v > 1 ? Math.log(v) / Math.log(mx) : 0.02, C.gold);
-    });
-    p.title(L('基本ステータス', 'Base stats'), RX + PP, y + 62);
-    kv.forEach(function (r, n) {
-      var ky = y + 96 + n * 56;
-      if (n) { x.fillStyle = C.line; x.fillRect(RX + PP, ky, hw - PP * 2, 2); }
-      var vw = Math.min(p.width(r[1], 28, 800), hw - PP * 2 - 120);
-      p.text(r[1], RX + hw - PP, ky + 38, { px: 28, w: 800, align: 'right', max: hw - PP * 2 - 120, min: 18 });
-      p.text(r[0], RX + PP, ky + 37, { px: 24, w: 700, c: C.sub, max: hw - PP * 2 - vw - 16, min: 17 });
-    });
-    y += h4 + 24;
-
-    /* ⑥ つぎに強化すると伸びるもの */
-    if (d.advice.length) {
-      var rows = d.advice.map(function (a) { return { l: p.wrap(a.t, IW - PP * 2 - 74 - 210, 28, 500, 2), g: a.g }; });
-      var h5 = 96 + rows.reduce(function (s, r) { return s + Math.max(74, r.l.length * 40 + 30); }, 0) + 10;
-      p.panel(y, h5); p.title(L('つぎに強化すると伸びるもの', 'What to upgrade next'), X0, y + 62);
-      var ay = y + 96;
+    /* 要素別の位置 */
+    function factors(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2, tw = ttl(L('要素別の位置', 'Position by factor'), ix, Y + 52);
+      p.text(L('同じ世代の中での位置', 'within your generation'), ix + iw, Y + 50, { px: 20, w: 500, c: C.sub, align: 'right', max: iw - tw - 20, min: 13 });
+      var con = FS.weak ? L('いちばん差がついているのは「' + FS.weak.name.replace(/（.*$/, '') + '」です。', 'The biggest gap is in ' + FS.weak.name.replace(/\s*\(.*$/, '').toLowerCase() + '.') : L('比べられる要素は、どれも世代の真ん中以上です。', 'Every comparable factor is at or above the middle of your generation.');
+      var rows = FS.rows.slice(0, 4), rh = Math.min(104, (h - 74 - 50) / rows.length), det = rh >= 84;
       rows.forEach(function (r, n) {
-        var rh = Math.max(74, r.l.length * 40 + 30);
-        if (n) { x.fillStyle = C.line; x.fillRect(X0, ay, IW - PP * 2, 2); }
-        p.rr(X0, ay + rh / 2 - 24, 48, 48, 24, n ? C.panel2 : C.good);
-        p.text(String(n + 1), X0 + 24, ay + rh / 2 + 10, { px: 27, w: 800, c: n ? C.text : '#0e1220', align: 'center' });
-        p.lines(r.l, X0 + 74, ay + rh / 2 - (r.l.length - 1) * 20 + 10, 40, { px: 28, w: 500 });
-        p.text(r.g, CW - PAD - PP, ay + rh / 2 + 14, { px: 40, w: 800, c: C.good, align: 'right' });
-        ay += rh;
+        var fy = Y + 74 + n * rh, col = r.weak ? C.warn : C.hi, nm = r.name.replace(/（.*$/, '').replace(/\s*\(.*$/, '');
+        if (n) { x.fillStyle = C.line; x.fillRect(ix, fy, iw, 2); }
+        if (r.p == null) { p.text(nm, ix, fy + 36, { px: 25, w: 800, max: iw * .4 }); p.text(L('比べるには実際の数を入力', 'enter your real numbers to compare'), ix + iw, fy + 35, { px: 19, w: 500, c: C.sub, align: 'right', max: iw * .56, min: 12 }); return; }
+        var tw2 = p.text(M.fmt.top(100 - r.p), ix + iw, fy + 36, { px: 24, w: 800, c: col, align: 'right' });
+        var nw = p.text(nm, ix, fy + 36, { px: 25, w: 800, max: iw - tw2 - (r.weak ? 112 : 16), min: 16 });
+        if (r.weak) { var wl = L('伸びしろ', 'Grow'), ww = p.width(wl, 18, 800) + 20; p.rr(ix + nw + 10, fy + 12, ww, 30, 15, C.warn); p.text(wl, ix + nw + 10 + ww / 2, fy + 34, { px: 18, w: 800, c: '#0e1220', align: 'center' }); }
+        p.bar(ix, fy + 48, iw, 11, r.p / 100, col);
+        if (det) p.text(r.det, ix, fy + 84, { px: 19, w: 500, c: C.sub, max: iw, min: 12 });
       });
-      y += h5 + 24;
+      p.text(con, ix, Y + h - 22, { px: 21, w: 700, c: FS.weak ? C.warn : C.good, max: iw, min: 13 });
     }
 
-    /* ⑦ グレッグの総評 */
-    if (d.notes.length) {
-      var gImg = imgs._greg, GH = gImg ? 168 : 96, NW = IW - PP * 2;
-      var nrows = d.notes.map(function (nn) { var sub = nn.c === 'sub'; return { l: p.wrap(nn.t, NW - (sub ? 96 : 66), sub ? 24 : 27, 500, 4), c: nn.c, sub: sub }; });
-      var h6 = GH + nrows.reduce(function (s2, r) { return s2 + r.l.length * (r.sub ? 34 : 40) + (r.sub ? 12 : 34); }, 0) + 16;
-      p.panel(y, h6);
-      if (gImg) {
-        var gw4 = 200, gh4 = Math.round(gw4 * gImg.naturalHeight / gImg.naturalWidth);
-        try { x.drawImage(gImg, X0 - 8, y + 22, gw4, gh4); } catch (_) {}
-        p.title(L('グレッグの総評', 'Greg\u2019s summary'), X0 + gw4 + 14, y + 80);
-        p.lines(p.wrap(L('分析担当のグレッグが、今回の結果から読み取れることをまとめました。', 'Greg, our analyst, sums up what this result tells you.'), NW - gw4 - 14, 23, 500, 2), X0 + gw4 + 14, y + 118, 32, { px: 23, w: 500, c: C.sub });
-      } else p.title(L('総評', 'Summary'), X0, y + 62);
-      var ny = y + GH;
-      nrows.forEach(function (r) {
-        var lh = r.sub ? 34 : 40, dc = r.c === 'good' ? C.good : r.c === 'warn' ? C.warn : C.lo, bh = r.l.length * lh + 22;
-        if (r.sub) { x.fillStyle = C.dim; x.fillRect(X0 + 66, ny + 12, 12, 3); p.lines(r.l, X0 + 96, ny + 24, lh, { px: 24, w: 500, c: C.sub }); ny += r.l.length * lh + 12; return; }
-        p.rr(X0, ny, NW, bh, 16, C.panel2);
-        x.fillStyle = dc; x.beginPath(); x.arc(X0 + 30, ny + 31, 10, 0, 7); x.fill();
-        p.lines(r.l, X0 + 56, ny + 40, lh, { px: 27, w: 500 });
-        ny += bh + 12;
+    /* 集計が無い世代: 要素別の代わりに、兵種別のダメージとスキル・装備の効果 */
+    function breakdown(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2, tot = (d.per.inf + d.per.lan + d.per.mks) || 1;
+      ttl(L('兵種別のダメージ', 'Damage by troop type'), ix, Y + 52, iw);
+      var half = (h - 74) / 2, rh = Math.min(60, (half - 6) / 3);
+      ['inf', 'lan', 'mks'].forEach(function (c, n) {
+        var ry = Y + 70 + n * rh, cc = CLS[c], pc = d.per[c] / tot * 100;
+        p.text(cc[0], ix, ry + 30, { px: 23, w: 800, c: cc[1], max: 120 });
+        var vw = p.text((pc >= 10 || pc === 0 ? Math.round(pc) : pc.toFixed(1)) + '%', ix + iw, ry + 30, { px: 23, w: 800, c: cc[1], align: 'right' });
+        var nw2 = p.text(fmt(d.per[c]), ix + iw - 86, ry + 30, { px: 23, w: 800, align: 'right' });
+        p.bar(ix + 130, ry + 14, Math.max(40, iw - 130 - 86 - nw2 - 16), 14, d.per[c] / tot, cc[1]);
       });
-      y += h6 + 24;
+      var my0 = Y + 74 + half; x.fillStyle = C.line; x.fillRect(ix, my0 - 4, iw, 2);
+      p.text(L('スキル・装備の効果', 'Skill & gear effect'), ix, my0 + 36, { px: 24, w: 800, max: iw });
+      var muls = [[L('集結主スキル', 'Leader skills'), d.mL], [L('参加者スキル', 'Joiner skills'), d.mJ], [L('罠・専用装備', 'Trap & gear'), d.mX]], mx = Math.max(2, d.mL || 0, d.mJ || 0, d.mX || 0), mh = Math.min(56, (half - 50) / 3);
+      muls.forEach(function (m2, n) {
+        var my = my0 + 46 + n * mh, v = m2[1] || 1;
+        p.text(m2[0], ix, my + 30, { px: 22, w: 700, c: C.sub, max: 170 });
+        p.text('×' + v.toFixed(2), ix + iw, my + 31, { px: 26, w: 800, align: 'right' });
+        p.bar(ix + 184, my + 15, Math.max(40, iw - 184 - 110), 12, v > 1 ? Math.log(v) / Math.log(mx) : 0.02, C.gold);
+      });
     }
 
-    /* 末尾 */
-    y += 8;
-    p.text('whitesim-lab.com', PAD, y + 34, { px: 34, w: 800 });
-    p.text(L('計算による予測値です。実際のダメージは前後します。', 'Estimated by calculation; actual damage varies.'), CW - PAD, y + 32, { px: 22, w: 500, c: C.sub, align: 'right', max: IW - 360, min: 16 });
-    return y + 34 + 40;
+    /* 基本ステータス（顔ぶれ・兵種別の割合・スキル倍率も小さく入れる） */
+    function status(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2, tot = (d.per.inf + d.per.lan + d.per.mks) || 1;
+      ttl(L('基本ステータス', 'Base stats'), ix, Y + 52, 260);
+      /* 顔ぶれ（右上に小さく。集結主は大きめ、参加者は小さめ） */
+      var narrow = iw < 700, fxr = narrow ? ix + 7 * 62 : ix + iw, fy = narrow ? Y + 104 : Y + 44;
+      d.joiners.slice(0, 4).reverse().forEach(function (hh) { face(x, imgs[hh.id], fxr - 24, fy, 24, (CLS[hh.cls] || [0, C.line])[1], hh.name); fxr -= 54; });
+      if (d.joiners.length) fxr -= 12;
+      d.leaders.slice(0, 3).reverse().forEach(function (hh) { face(x, imgs[hh.id], fxr - 30, fy, 30, (CLS[hh.cls] || [0, C.line])[1], hh.name); fxr -= 66; });
+      /* 値の一覧（2列） */
+      var kv = [[L('兵種Tier・火晶', 'Tier · Fire Crystal'), d.tier + L('・', ' · ') + String(d.fc).replace(/\(.*$/, '').replace(/（.*$/, '')], [L('兵士の合計', 'Total troops'), fmt(num(d.f.totalTroops))],
+        [L('比率（盾:槍:弓）', 'Ratio (Inf:Lan:Mks)'), [d.f.rI, d.f.rL, d.f.rM].map(function (v) { return v === '' || v == null ? '—' : v; }).join(' : ')],
+        [L('部隊 攻撃・殺傷', 'Troop Atk · Leth'), '+' + fmt(num(d.f.teamAtk)) + '% / +' + fmt(num(d.f.teamLeth)) + '%'],
+        [L('スキル・装備の効果', 'Skill & gear'), '×' + (d.mL || 1).toFixed(2) + ' ×' + (d.mJ || 1).toFixed(2) + ' ×' + (d.mX || 1).toFixed(2)]].concat(d.extras);
+      var cols = narrow ? 1 : 2, top = narrow ? Y + 146 : Y + 84, barH = 58, RH = 41, rowsMax = Math.max(1, Math.floor((h - (top - Y) - barH - 8) / RH)), n = Math.min(kv.length, rowsMax * cols), cwk = (iw - (cols - 1) * 36) / cols;
+      for (var i = 0; i < n; i++) {
+        var cxk = ix + (i % cols) * (cwk + 36), ky = top + Math.floor(i / cols) * RH;
+        x.fillStyle = C.line; x.fillRect(cxk, ky, cwk, 2);
+        var vw = p.text(kv[i][1], cxk + cwk, ky + 29, { px: 23, w: 800, align: 'right', max: cwk * .6, min: 14 });
+        p.text(kv[i][0], cxk, ky + 28, { px: 20, w: 700, c: C.sub, max: cwk - vw - 14, min: 13 });
+      }
+      /* 兵種別のダメージの割合 */
+      var by = Y + h - barH + 2, acc = 0, lbw = p.text(L('兵種別ダメージ', 'Damage share'), ix, by + 27, { px: 20, w: 700, c: C.sub }) + 16, bw = iw - lbw;
+      x.save(); p.rr(ix + lbw, by + 4, bw, 32, 10, C.panel2); x.clip();
+      ['inf', 'lan', 'mks'].forEach(function (c) {
+        var ww = bw * d.per[c] / tot, pc = d.per[c] / tot * 100; x.fillStyle = CLS[c][1]; x.fillRect(ix + lbw + acc, by + 4, Math.max(0, ww - 3), 32);
+        if (ww > 84) p.text(CLS[c][2] + ' ' + (pc >= 10 ? Math.round(pc) : pc.toFixed(1)) + '%', ix + lbw + acc + ww / 2, by + 28, { px: 20, w: 800, c: '#0e1220', align: 'center' });
+        acc += ww;
+      });
+      x.restore();
+    }
+
+    /* つぎに強化すると伸びるもの */
+    function advice(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2;
+      ttl(L('つぎに強化すると伸びるもの', 'What to upgrade next'), ix, Y + 52, iw);
+      var two = iw < 620, rh = two ? 84 : 50, n = Math.min(d.advice.length, Math.floor((h - 70 - 4) / rh));
+      for (var i = 0; i < n; i++) {
+        var a = d.advice[i], ay = Y + 70 + i * rh;
+        if (i) { x.fillStyle = C.line; x.fillRect(ix, ay, iw, 2); }
+        p.rr(ix, ay + rh / 2 - 19, 38, 38, 19, i ? C.panel2 : C.good); p.text(String(i + 1), ix + 19, ay + rh / 2 + 8, { px: 22, w: 800, c: i ? C.text : '#0e1220', align: 'center' });
+        var gw = p.text(a.g, ix + iw, ay + rh / 2 + 11, { px: 31, w: 800, c: C.good, align: 'right' });
+        if (two) { var ls = p.wrap(a.t, iw - 54 - gw - 16, 22, 500, 2); p.lines(ls, ix + 54, ay + rh / 2 - (ls.length - 1) * 15 + 8, 30, { px: 22, w: 500 }); }
+        else p.text(a.t, ix + 54, ay + rh / 2 + 8, { px: 23, w: 500, max: iw - 54 - gw - 16, min: 19 });
+      }
+      if (!d.advice.length) p.text(L('いまの設定で、大きく伸びる一手は見つかりませんでした。', 'No single change gives a large gain with the current setup.'), ix, Y + 104, { px: 22, w: 500, c: C.sub, max: iw, min: 14 });
+    }
+
+    /* グレッグの総評（入るだけ。順番は画面と同じ） */
+    function greg(X, Y, w, h) {
+      panel(X, Y, w, h);
+      var ix = X + IN, iw = w - IN * 2, gi = imgs._greg, tx = ix;
+      if (gi) { var gh = 78, gw = Math.round(gh * gi.naturalWidth / gi.naturalHeight); try { x.drawImage(gi, ix - 6, Y + 8, gw, gh); } catch (_) {} tx = ix + gw + 4; }
+      ttl(L('グレッグの総評', 'Greg\u2019s summary'), tx, Y + 56, ix + iw - tx);
+      var ny = Y + 86, bottom = Y + h - 12, main = d.notes.filter(function (nn) { return nn.c !== 'sub' && !nn.dup; }).concat(d.notes.filter(function (nn) { return nn.c !== 'sub' && nn.dup; }));
+      for (var i = 0; i < main.length; i++) {
+        var ls = p.wrap(main[i].t, iw - 34, 22, 500, iw < 620 ? 3 : 2), bh = ls.length * 31 + 8;
+        if (ny + bh > bottom) break;
+        x.fillStyle = main[i].c === 'good' ? C.good : main[i].c === 'warn' ? C.warn : C.lo; x.beginPath(); x.arc(ix + 9, ny + 15, 8, 0, 7); x.fill();
+        p.lines(ls, ix + 34, ny + 23, 31, { px: 22, w: 500 }); ny += bh + 4;
+      }
+    }
+
+    function footer(Y) {
+      var pad = wide ? 36 : 40;
+      p.text('whitesim-lab.com', pad, Y, { px: 28, w: 800 });
+      p.text(L('計算による予測値です。偏差値・順位はこのツールの利用データから出した目安で、公式のランキングではありません。', 'Estimated by calculation. Score and position are estimates from this tool\u2019s usage data, not an official ranking.'), CWd - pad, Y - 2, { px: 18, w: 500, c: C.dim, align: 'right', max: CWd - pad * 2 - 290, min: 12 });
+    }
+
+    if (wide) {
+      /* 横長（1920×1080）: 左=結果とステータスと総評 ／ 中央=偏差値と分布図 ／ 右=要素別と強化候補 */
+      header(84);
+      var y0 = 108, H = 912, g = 20, A = [36, 548], B = [604, 740], Cc = [1364, 520];
+      damage(A[0], y0, A[1], 204);
+      status(A[0], y0 + 204 + g, A[1], 382);
+      greg(A[0], y0 + 204 + 382 + g * 2, A[1], H - 204 - 382 - g * 2);
+      if (M) position(B[0], y0, B[1], H); else distPanel(B[0], y0, B[1], H);
+      if (FS) factors(Cc[0], y0, Cc[1], 430); else breakdown(Cc[0], y0, Cc[1], 430);
+      advice(Cc[0], y0 + 430 + g, Cc[1], H - 430 - g);
+      footer(1056);
+    } else {
+      /* 縦長（1080×2340）: 上から 結果 → 偏差値と分布図 → 要素別 → ステータス → 強化候補 → 総評 */
+      header(108);
+      var px0 = 40, pw = 1000, yy = 132, gg = 18;
+      damage(px0, yy, pw, 204); yy += 204 + gg;
+      if (M) position(px0, yy, pw, 764); else distPanel(px0, yy, pw, 764); yy += 764 + gg;
+      if (FS) factors(px0, yy, pw, 348); else breakdown(px0, yy, pw, 348); yy += 348 + gg;
+      status(px0, yy, pw, 276); yy += 276 + gg;
+      advice(px0, yy, pw, 228); yy += 228 + gg;
+      greg(px0, yy, pw, 2340 - 62 - yy - 4);
+      footer(2340 - 24);
+    }
   }
 
   function loadImg(src) { return new Promise(function (res) { if (!src) return res(null); var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); }
   function timeout(pr, ms) { return Promise.race([pr, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]); }
 
-  /* 画像を作る: ①文字を集める空描き → ②フォントと顔画像を待つ → ③本描き → ④高さを合わせて切り出す */
-  function build() {
+  /* 画像を作る: ①文字を集める空描き → ②フォントと顔画像を待つ → ③本描き */
+  function build(mode) {
+    mode = SIZE[mode] ? mode : 'tall';
     var d = collect(), ids = d.leaders.concat(d.joiners).map(function (hh) { return hh.id; });
-    var big = D.createElement('canvas'); big.width = CW; big.height = 9000;
-    var x = big.getContext('2d'), texts = [];
-    draw(x, d, {}, texts);
+    var cv = D.createElement('canvas'); cv.width = SIZE[mode][0]; cv.height = SIZE[mode][1];
+    var x = cv.getContext('2d'), texts = [];
+    draw(x, d, {}, texts, mode);
     var all = texts.join(''), jobs = [];
     if (D.fonts && D.fonts.load) [500, 700, 800].forEach(function (wt) { try { jobs.push(D.fonts.load(wt + ' 30px "Noto Sans JP"', all)); } catch (_) {} });
     var imgs = {};
@@ -468,33 +431,32 @@
     jobs.push(loadImg('/assets/icon-192.png').then(function (im) { imgs._logo = im; }));
     jobs.push(loadImg('/assets/img/greg-bust.webp?v=130').then(function (im) { imgs._greg = im; }));
     return timeout(Promise.all(jobs.map(function (j) { return Promise.resolve(j).catch(function () {}); })), 4000).then(function () {
-      var hgt = Math.ceil(draw(x, d, imgs, []));
-      var cv = D.createElement('canvas'); cv.width = CW; cv.height = hgt;
-      cv.getContext('2d').drawImage(big, 0, 0);
+      draw(x, d, imgs, [], mode);
       return new Promise(function (res) {
         /* 表示は data: で（広告を外したページの CSP は img-src に blob: を含まない）。保存は blob: の方が大きい画像でも確実 */
         var data = cv.toDataURL('image/png');
-        if (cv.toBlob) cv.toBlob(function (b) { res({ canvas: cv, blob: b, src: data, url: b ? URL.createObjectURL(b) : data }); }, 'image/png');
-        else res({ canvas: cv, blob: null, src: data, url: data });
+        if (cv.toBlob) cv.toBlob(function (b) { res({ canvas: cv, blob: b, src: data, url: b ? URL.createObjectURL(b) : data, mode: mode }); }, 'image/png');
+        else res({ canvas: cv, blob: null, src: data, url: data, mode: mode });
       });
     });
   }
 
   /* ---------- プレビュー（内容を見てから保存する） ---------- */
-  var ov, cur = null, opener = null;
+  var ov, cur = null, opener = null, mode = 'tall';
   var CSS = 'html.rc-lock{overflow:hidden}'
     + '#rcOverlay{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1300;display:none;background:rgba(8,10,18,.97);flex-direction:column}'
     + '#rcOverlay.show{display:flex}'
     + '#rcOverlay .rc-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:#fff}'
     + '#rcOverlay .rc-head b{font-size:16px;font-weight:800}'
     + '#rcOverlay .rc-head span{display:block;font-size:12px;color:#aab3cc;font-weight:500;margin-top:1px}'
-    + '#rcOverlay .rc-x{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 18px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}'
-    + '#rcOverlay .rc-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 10px 14px;text-align:center}'
-    + '#rcOverlay .rc-body img{display:block;width:100%;max-width:760px;height:auto;margin:0 auto;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);cursor:zoom-in}'
-    + '#rcOverlay .rc-body.zoom{text-align:left}#rcOverlay .rc-body.zoom img{width:1080px;max-width:none;cursor:zoom-out}'
-    + '#rcOverlay .rc-wait{color:#dfe4f2;font-size:14px;padding:80px 0}'
+    + '#rcOverlay .rc-x{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 14px;white-space:nowrap;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;font-size:13.5px;font-weight:700;text-decoration:none;cursor:pointer}'
+    + '#rcOverlay .rc-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 10px 10px;display:flex;align-items:center;justify-content:center}'
+    + '#rcOverlay .rc-body img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);cursor:zoom-in}'
+    + '#rcOverlay .rc-body.zoom{display:block}#rcOverlay .rc-body.zoom img{max-width:none;max-height:none;cursor:zoom-out}'
+    + '#rcOverlay .rc-acts{display:flex;gap:8px;flex:none}'
+    + '#rcOverlay .rc-wait{color:#dfe4f2;font-size:14px;padding:80px 0;text-align:center}'
     + '#rcOverlay .rc-foot{flex:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#141826;border-top:1px solid rgba(255,255,255,.1)}'
-    + '#rcOverlay .rc-btns{display:flex;gap:10px;max-width:760px;margin:0 auto}'
+    + '#rcOverlay .rc-btns{display:flex;gap:10px;max-width:640px;margin:0 auto}'
     + '#rcOverlay .rc-save{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#ff8a3d;color:#1a1208;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}'
     + '#rcOverlay .rc-save[aria-disabled="true"]{opacity:.45;pointer-events:none}'
     + '#rcOverlay .rc-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer}'
@@ -504,17 +466,18 @@
     if (ov) return;
     var st = D.createElement('style'); st.textContent = CSS; D.head.appendChild(st);
     ov = D.createElement('div'); ov.id = 'rcOverlay'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'rcTitle');
-    ov.innerHTML = '<div class="rc-head"><div><b id="rcTitle"></b><span id="rcSub"></span></div><a role="button" tabindex="0" class="rc-x" id="rcX"></a></div>'
+    ov.innerHTML = '<div class="rc-head"><div><b id="rcTitle"></b><span id="rcSub"></span></div><div class="rc-acts"><a role="button" tabindex="0" class="rc-x" id="rcMode"></a><a role="button" tabindex="0" class="rc-x" id="rcX"></a></div></div>'
       + '<div class="rc-body" id="rcBody"></div>'
       + '<div class="rc-foot"><div class="rc-btns"><a role="button" tabindex="0" class="rc-save" id="rcSave" aria-disabled="true"></a><a role="button" tabindex="0" class="rc-close" id="rcClose"></a></div><p class="rc-msg" id="rcMsg"></p></div>';
     D.body.appendChild(ov);
     var key = function (fn) { return function (e) { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); fn(); }; };
     ['rcX', 'rcClose'].forEach(function (id) { el(id).addEventListener('click', key(close)); el(id).addEventListener('keydown', key(close)); });
     el('rcSave').addEventListener('click', key(save)); el('rcSave').addEventListener('keydown', key(save));
+    el('rcMode').addEventListener('click', key(flip)); el('rcMode').addEventListener('keydown', key(flip));
     el('rcBody').addEventListener('click', function (e) {
       if (e.target.tagName !== 'IMG') return;
       var b = el('rcBody'), r = e.target.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, on = !b.classList.contains('zoom');
-      if (on && r.width >= 1000) return;
+      if (on && r.width >= e.target.naturalWidth - 4) return;
       b.classList.toggle('zoom', on);
       var r2 = e.target.getBoundingClientRect();
       if (on) { b.scrollLeft = Math.max(0, fx * r2.width - b.clientWidth / 2); b.scrollTop = Math.max(0, fy * r2.height - b.clientHeight / 2); }
@@ -532,15 +495,18 @@
     el('rcSub').textContent = L('この内容で保存できます', 'This is what will be saved');
     el('rcX').textContent = L('閉じる', 'Close'); el('rcClose').textContent = L('保存しない', 'Don\u2019t save');
     el('rcSave').textContent = L('この画像を保存する', 'Save this image');
+    el('rcMode').textContent = mode === 'wide' ? L('縦長にする', 'Portrait') : L('横長にする', 'Landscape');
   }
-  function open() {
-    ensure(); labels(); opener = D.activeElement;
+  /* 画像を作ってプレビューに出す（開いたとき・縦横を切り替えたとき） */
+  function render() {
+    labels();
     var body = el('rcBody'); body.classList.remove('zoom');
     body.innerHTML = '<p class="rc-wait">' + L('画像を作成しています…', 'Creating the image…') + '</p>';
     el('rcSave').setAttribute('aria-disabled', 'true'); el('rcMsg').textContent = ''; el('rcMsg').className = 'rc-msg';
-    ov.classList.add('show'); D.documentElement.classList.add('rc-lock');
-    build().then(function (r) {
-      if (!ov.classList.contains('show')) { if (r.blob) URL.revokeObjectURL(r.url); return; }
+    if (cur && cur.blob) { try { URL.revokeObjectURL(cur.url); } catch (_) {} } cur = null;
+    var want = mode;
+    build(want).then(function (r) {
+      if (!ov.classList.contains('show') || want !== mode) { if (r.blob) URL.revokeObjectURL(r.url); return; }
       cur = r; body.innerHTML = '';
       var im = new Image(); im.alt = L('リザルト画像', 'Result image'); im.width = r.canvas.width; im.height = r.canvas.height; im.src = r.src; body.appendChild(im); body.scrollTop = 0;
       el('rcSave').setAttribute('aria-disabled', 'false'); hint();
@@ -548,6 +514,14 @@
       body.innerHTML = '<p class="rc-wait">' + L('画像を作成できませんでした。ページを読み込み直してもう一度お試しください。', 'Could not create the image. Reload the page and try again.') + '</p>';
     });
   }
+  function open() {
+    ensure(); opener = D.activeElement;
+    /* パソコンなど横に広い画面では横長、スマホでは縦長（スクリーンショットと同じ形）から始める */
+    mode = (W.innerWidth >= 900 && W.innerWidth > W.innerHeight) ? 'wide' : 'tall';
+    ov.classList.add('show'); D.documentElement.classList.add('rc-lock');
+    render();
+  }
+  function flip() { mode = mode === 'wide' ? 'tall' : 'wide'; render(); }
   function close() {
     if (!ov) return; ov.classList.remove('show'); D.documentElement.classList.remove('rc-lock'); el('rcBody').innerHTML = '';
     if (cur && cur.blob) { try { URL.revokeObjectURL(cur.url); } catch (_) {} } cur = null;
@@ -556,7 +530,7 @@
   function save() {
     if (!cur) return;
     try {
-      var a = D.createElement('a'); a.href = cur.url; a.download = 'whitesim-bear-hunt-report.png'; a.style.display = 'none';
+      var a = D.createElement('a'); a.href = cur.url; a.download = 'whitesim-bear-hunt-report' + (cur.mode === 'wide' ? '-wide' : '') + '.png'; a.style.display = 'none';
       D.body.appendChild(a); a.click(); D.body.removeChild(a);
       try { W.WOS_TRACK && W.WOS_TRACK('download_image'); } catch (_) {}
     } catch (_) {}
