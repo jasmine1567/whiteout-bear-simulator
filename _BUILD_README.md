@@ -156,3 +156,11 @@ python3 _build_sitemap.py   # sitemap.xml（日英+ hreflang）を再生成
 - **ビフォーアフター比較**: 記録を端末に保存（localStorage `wsl_bear_snap_v1` = 予測ダメージ・兵種別ダメージ・3つの効果倍率・全入力・英雄・記録日時）。記録した日と、項目ごとの「記録時 → 現在」「差」を表示。既定は変わった項目だけ、「すべての項目を表示」で全43項目。
 - このページは `button` 全体に装飾がかかる（`button:not(...)` に !important）。新しく小さいボタンを置くときは、`assets/site.css` の v161 ブロックのように ID つきのセレクタで打ち消す。
 - Worker の集計の保存キーは `stats:v4:`。
+
+## v162〜v163（2026-12-18）
+- v162: スマホのメニュー。開いている間は暗幕 `div.nav-shade` を出し、外を押すと閉じる（`assets/toolkit.js`）。
+- v163: リザルト画像は `assets/bear-card.js`（直接編集。_js からの生成物ではない）。「リザルト画像を作る」→ 全画面のプレビュー → 「この画像を保存する」。押しただけでは保存しない。
+  - 画像は幅1080px・高さは内容次第。結果欄の表示（`P('ev')`・`snapState()`・`__WOS_DIST`・`__WOS_POS`・`#adviceList`・`#rpSummary`・`#overlapList`）を読むだけで、計算はしない。結果欄に項目を足したら `collect()` と `draw()` に足す。
+  - 配色は暗い地に白文字。色は兵種（盾=青・槍=緑・弓=橙）と良い/注意/期待値にだけ使う。グラデーション・絵文字・片側の色線は使わない。
+  - 熊狩ページの HTML（直下・en・_src）の `imgInit()` は空。`#imgPreview` は廃止。
+- v164: リザルト画像に「世代内ポジション分析」「次の目標まで」「要素別の位置」「編成の採用率」「グレッグの総評」を追加。`_js/bear-pos.js` が `__WOS_POS.full`（表示に使った値と書式: m / m.F / m.A / m.fmt / m.kpiSub / m.basis）を持たせ、`assets/bear-card.js` がそれを描く。bear-pos.js を直したら `node _build_js.js`。集計が無い世代（10件未満）ではこれらの欄は出ない。

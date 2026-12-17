@@ -235,8 +235,8 @@ window.WOS_TR = { "部隊攻撃力%（全兵種共通）": "Troop Attack % (all 
 Object.assign(window.WOS_TR, {
   "💬 この構成の口コミを投稿": "💬 Post a review of this build",
   "結果を画像で保存": "Save the result as an image",
-  "分析結果を1枚の画像にまとめて保存します。": "Saves your analysis as a single image.",
-  "リザルト画像を保存": "Save result image",
+  "分析結果を1枚の画像にまとめます。大きく表示して内容を確認してから保存できます。": "Puts your analysis into a single image. Preview it full-size, then decide whether to save.",
+  "リザルト画像を作る": "Create result image",
   "みんなの口コミ": "Player reviews",
   "同じ世代のプレーヤーの口コミです。参考になったものには「いいね！」を押せます。": "Reviews from players on the same generation. Tap “Like” on the ones that helped.",
   "口コミを投稿する": "Post a review",
@@ -974,11 +974,10 @@ Object.assign(window.WOS_TR, {
 
 <div class="share" id="shareBox">
   <h3 data-feat="sharehead">🔗 結果を画像で保存</h3>
-  <p class="note" data-feat="sharehint">分析結果を1枚の画像にまとめて保存します。</p>
+  <p class="note" data-feat="sharehint">分析結果を1枚の画像にまとめます。大きく表示して内容を確認してから保存できます。</p>
   <div class="sbtns">
-    <button id="shareImg" data-feat="shareimg">🖼 リザルト画像を保存</button>
+    <button id="shareImg" data-feat="shareimg">🖼 リザルト画像を作る</button>
   </div>
-  <div id="imgPreview" style="margin-top:10px"></div>
   <p class="note" id="copyMsg"></p>
 </div>
 
@@ -2421,95 +2420,8 @@ function snapInit() {
   snapRender();
 }
 
-/* ② 結果を画像で共有 */
-/* ② 結果を画像で共有(共有カードに統合・画像をそのまま投稿) */
-function buildResultCanvas() {
-  var L = window.t
-    ? function (a, b) {
-        return window.t(a, b);
-      }
-    : function (a) {
-        return a;
-      };
-  var W = 600,
-    Hh = 315,
-    cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = Hh;
-  var x = cv.getContext("2d");
-  var grd = x.createLinearGradient(0, 0, W, Hh);
-  grd.addColorStop(0, "#ffffff");
-  grd.addColorStop(1, "#eef0fb");
-  x.fillStyle = grd;
-  x.fillRect(0, 0, W, Hh);
-  x.strokeStyle = "#e0e2f0";
-  x.lineWidth = 2;
-  x.strokeRect(8, 8, W - 16, Hh - 16);
-  x.font = "bold 26px sans-serif";
-  x.fillStyle = "#e85d12";
-  x.textBaseline = "top";
-  x.fillText("🐻 " + L("熊狩りダメージ予測", "Bear Hunt Damage"), 32, 30);
-  x.font = "bold 64px sans-serif";
-  x.fillStyle = "#ef5a0c";
-  x.fillText(f(g), 32, 90);
-  x.font = "16px sans-serif";
-  x.fillStyle = "#6b7385";
-  x.fillText(L("予測ダメージポイント / 集結1回", "Estimated points / rally"), 34, 168);
-  var e = P("ev"),
-    tot = Math.max(e.perClassScore.inf, e.perClassScore.lan, e.perClassScore.mks, 1),
-    bars = [
-      ["盾/Inf", e.perClassScore.inf, "#4a86c9"],
-      ["槍/Lan", e.perClassScore.lan, "#e8730c"],
-      ["弓/Mks", e.perClassScore.mks, "#2a9d63"],
-    ];
-  var by = 205;
-  bars.forEach(function (b) {
-    x.fillStyle = "#6b7385";
-    x.font = "13px sans-serif";
-    x.fillText(b[0], 32, by);
-    x.fillStyle = "#eef0fb";
-    x.fillRect(120, by, 420, 14);
-    x.fillStyle = b[2];
-    x.fillRect(120, by, 420 * (b[1] / tot), 14);
-    by += 24;
-  });
-  x.font = "14px sans-serif";
-  x.fillStyle = "#e85d12";
-  x.fillText("whitesim-lab.com", 32, Hh - 34);
-  return cv;
-}
-function imgInit() {
-  /* v161: ボタンは「リザルト画像を保存」の1つだけ。押すと画像を作って保存し、下に同じ画像を表示する（保存できない端末では長押しで保存） */
-  k("shareImg").onclick = function () {
-    var L = window.t
-      ? function (a, b) {
-          return window.t(a, b);
-        }
-      : function (a) {
-          return a;
-        };
-    if (!g) {
-      k("copyMsg").textContent = L("先に必須項目を入力してください。", "Enter the required fields first.");
-      setTimeout(function () {
-        k("copyMsg").textContent = "";
-      }, 2500);
-      return;
-    }
-    var cv = buildResultCanvas(), url = cv.toDataURL("image/png");
-    k("imgPreview").innerHTML =
-      '<img src="' + url + '" alt="' + L("リザルト画像", "Result image") + '" style="width:100%;border-radius:10px;border:1px solid var(--line)">';
-    try {
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "whitesim-bear-hunt-report.png";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    } catch (_e) {}
-    k("copyMsg").textContent = L("画像を保存しました。保存されないときは、上の画像を長押し（パソコンは右クリック）して保存してください。", "Image saved. If it was not saved, long-press (or right-click) the image above to save it.");
-  };
-}
+/* ② リザルト画像: 作成・大きなプレビュー・保存は assets/bear-card.js が受け持つ（v163） */
+function imgInit() {}
 
 /* ③ 編成プリセットの保存・呼び出し */
 var PKEY = "wsl_bear_presets_v1";
@@ -2835,8 +2747,9 @@ try {
 </script>
 <script src="/assets/bear-ratio.js?v=129"></script>
 <script src="/assets/bear-viz.js?v=150"></script>
-<script src="/assets/bear-pos.js?v=150"></script>
+<script src="/assets/bear-pos.js?v=164"></script>
 <script src="/assets/usage.js?v=160"></script>
 <script src="/assets/bear-prev.js?v=153"></script>
+<script src="/assets/bear-card.js?v=164"></script>
 </body>
 </html>

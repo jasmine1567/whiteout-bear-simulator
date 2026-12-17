@@ -295,6 +295,9 @@
     var html = '<div class="ps-h"><h3>' + ic('leaderboard') + t('世代内ポジション分析', 'Where you stand in your generation') + '</h3>'
       + '<span class="ps-meta">' + G + t('・利用データ ' + m.n + '人', ' · ' + m.n + ' players') + (upd ? t('・' + upd + ' 更新', ' · updated ' + upd) : '') + '</span></div>';
     /* 濃い色のパネル: いまの位置 ＋ 分布図 ＋ 3つのライン */
+    /* リザルト画像（bear-card.js）が同じ内容を描けるように、表示に使った値と書式をまとめて持たせる */
+    m.upd = upd; m.fmt = { M: fmtM, top: topTxt, pct: fmtPct, ord: ordTxt };
+    m.kpiSub = function(v){ var nd = m.need(v), r = m.dmg / v; return { ok: !nd, t: nd || (r >= 2 ? t('あなたは ' + r.toFixed(1) + '倍', 'You: ' + r.toFixed(1) + '×') : r >= 1.005 ? t('あなたは +' + Math.round((r - 1) * 100) + '%', 'You: +' + Math.round((r - 1) * 100) + '%') : t('ちょうどこのあたり', 'Right about here')) }; };
     var kpi = function(cls, lb, v){
       var nd = m.need(v), r = m.dmg / v;
       var sub = nd || (r >= 2 ? t('あなたは ' + r.toFixed(1) + '倍', 'You: ' + r.toFixed(1) + '×') : r >= 1.005 ? t('あなたは +' + Math.round((r - 1) * 100) + '%', 'You: +' + Math.round((r - 1) * 100) + '%') : t('ちょうどこのあたり', 'Right about here'));
@@ -321,6 +324,7 @@
         'The best next step, “' + esc(m.adv.label) + '” (+' + m.adv.gain.toFixed(1) + '%), would lift your score <b>' + m.scoreTxt + ' → ' + m.adv.scoreTxt + '</b>'
         + (m.adv.pos < m.pos ? ' and your position <b>#' + m.pos + ' → about #' + m.adv.pos + '</b>' : '') + '.') + '</span></p>' : '';
     var F = factors(ctx), fhtml = '';
+    m.F = F;
     if(F){
       fhtml = '<div class="ps-card ps-fac"><h4>' + ic('tune') + t('要素別の位置', 'Position by factor') + '</h4><p class="ps-sub">' + t('同じ世代の中で、どの要素が強く、どこに伸びしろがあるかを比べます。', 'Compared within your generation: where you are strong and where there is room to grow.') + '</p><ul>'
         + F.rows.map(function(r){
@@ -333,6 +337,7 @@
     html += '<div class="ps-grid' + (F ? '' : ' one') + '"><div class="ps-card ps-goal"><h4>' + ic('flag') + t('次の目標まで', 'Next goals') + '</h4><ul>' + goals + '</ul>' + adv + '</div>' + fhtml + '</div>';
     /* あなたの編成の採用率 */
     var A = adoption(ctx);
+    m.A = A; m.basis = '';
     if(A.lead.length || A.join.length){
       var row = function(o){
         var w = o.pct == null ? 0 : clamp(o.pct, 0, 100);
@@ -349,6 +354,7 @@
       var basis = A.picked
         ? t(G + 'で英雄を自分で選び直した人（集結主 ' + A.nL + '人・乗せ ' + A.nJ + '人）のうち、同じ英雄を使っている人の割合です。', 'Share of ' + G + ' players who picked their own heroes (' + A.nL + ' leader line-ups, ' + A.nJ + ' joiner sets) using the same hero.')
         : t(G + 'の利用者 ' + A.n + '人のうち、同じ英雄を使っている人の割合です。', 'Share of the ' + A.n + ' ' + G + ' players using the same hero.');
+      m.basis = basis;
       html += '<div class="ps-card ps-adopt"><div class="ps-ah"><h4>' + ic('groups') + t('あなたの編成の採用率', 'How common is your line-up') + '</h4><p class="ps-sub">' + basis + '</p></div>'
         + '<div class="ps-acols">' + lcol + jcol + '</div>'
         + '<a class="ps-link" href="' + (W.WOS_BASE || '') + '/stats/hero-usage/?gen=' + gen + '">' + t(G + 'の英雄利用度ランキングを見る', 'See the ' + G + ' hero usage ranking') + ic('arrow_forward') + '</a></div>';
@@ -409,7 +415,7 @@
     }
     /* 総評（bear-viz.js）が読む要約 */
     W.__WOS_POS = { gen: m.gen, n: m.n, score: m.scoreTxt, rank: m.rk.k, top: m.topTxt, pos: m.posTxt,
-      adv: m.adv ? { from: m.scoreTxt, to: m.adv.scoreTxt } : null, comp: m.comp ? { rank: m.comp.rank, pct: m.comp.pct } : null };
+      adv: m.adv ? { from: m.scoreTxt, to: m.adv.scoreTxt } : null, comp: m.comp ? { rank: m.comp.rank, pct: m.comp.pct } : null, full: m };
   }
   /* 編成や装備だけを変えてダメージが動かなかったときにも採用率などを更新する */
   var tm = null;
