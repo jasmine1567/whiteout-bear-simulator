@@ -7,6 +7,7 @@
    GET    /v1/stats/:gen      その世代の集計（KVから。無ければその場で集計）
    GET    /v1/reviews/:gen    その世代の口コミ（投稿フォームの「ひとこと」付き投稿。新しい順・D1 から）
    POST   /v1/report/:id      口コミを通報（同一クライアントから1回。REPORT_HIDE 件で自動非表示）
+   POST   /v1/like/:id        口コミに「いいね」（{cid, on}。同じ人は1回。on:false で取り消し）
    GET    /v1/admin/reviews   運営者用: 口コミ一覧（?key=ADMIN_KEY&status=all|ok|hidden|reported）
    POST   /v1/admin/reviews/:id  運営者用: {key, action:'hide'|'show'}
    cron   毎日 20:00 UTC      D1 を集計して KV に書き出す
@@ -426,7 +427,7 @@ async function liveCounts(env) {
 /* KV に置く集計結果のキー。集計の中身（項目）を変えたら版を上げる。
    新しいキーにはまだ何も無いので、配置した直後の最初の閲覧でその場で集計し直される（古いキーを消す作業がいらない）
    v2（2026-11・v150）: 第17世代の初期値データの除外、ダメージ分位の修正、要素別の分布（factors）、英雄の利用度（usage）を追加 */
-const KV_GEN = 'stats:v2:gen:', KV_SUMMARY = 'stats:v2:summary';
+const KV_GEN = 'stats:v4:gen:', KV_SUMMARY = 'stats:v4:summary';
 async function rebuildAll(env) {
   const byGen = await loadWindow(env);
   const summary = { updatedAt: now(), windowDays: parseInt(env.WINDOW_DAYS || '90', 10), gens: {} };
@@ -445,13 +446,33 @@ function reviewItem(r) {
            inf: r.hero_inf, lan: r.hero_lan, mks: r.hero_mks, damage: (r.show_damage == null || r.show_damage) ? r.damage : null, comment: r.comment, nick: r.nick || null,
            status: r.review_status, reports: r.reports || 0 };
 }
+/* ---------- 口コミの「いいね」 ----------
+   likes(sub_id, liker, ip_hash, created_at)。liker = ブラウザの乱数ID（cid）のハッシュ。cid が無いときは IP のハッシュ。
+   同じ人は1つの口コミに1回だけ。もう一度押すと取り消し（行を消す）。
+   表が無ければ Worker が自分で作る（手作業の migrations/006 を実行済みなら何もしない）。 */
+const LIKES_SQL = 'CREATE TABLE IF NOT EXISTS likes (sub_id TEXT NOT NULL, liker TEXT NOT NULL, ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (sub_id, liker))';
+const LIKES_RE = /no such table:? *likes/i;
+async function withLikes(env, fn) {
+  try { return await fn(); }
+  catch (err) {
+    if (!LIKES_RE.test(String(err && err.message || err))) throw err;
+    await env.DB.prepare(LIKES_SQL).bind().run();
+    await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_likes_ip ON likes(ip_hash, created_at)').bind().run();
+    return await fn();
+  }
+}
+async function likeCount(env, id) {
+  const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM likes WHERE sub_id=?').bind(id).first();
+  return (r && r.n) || 0;
+}
 async function listReviews(env, g) {
   const range = GM.rangeOf(g), max = parseInt(env.REVIEW_MAX || '100', 10);
-  const { results } = await env.DB.prepare(
-    `SELECT id, created_at, updated_at, server_days, spend_tier, hero_inf, hero_lan, hero_mks, damage, show_damage, comment, nick, review_status, reports
+  const { results } = await withLikes(env, () => env.DB.prepare(
+    `SELECT id, created_at, updated_at, server_days, spend_tier, hero_inf, hero_lan, hero_mks, damage, show_damage, comment, nick, review_status, reports,
+            (SELECT COUNT(*) FROM likes l WHERE l.sub_id = submissions.id) AS likes
      FROM submissions WHERE status='ok' AND review_status='ok' AND comment IS NOT NULL AND comment!='' AND server_days>=? AND server_days<=?
-     ORDER BY updated_at DESC LIMIT ?`).bind(range.from, range.to == null ? 99999 : range.to, max).all();
-  return { gen: g, updatedAt: now(), items: results.map(r => { const it = reviewItem(r); delete it.status; delete it.reports; return it; }) };
+     ORDER BY updated_at DESC LIMIT ?`).bind(range.from, range.to == null ? 99999 : range.to, max).all());
+  return { gen: g, updatedAt: now(), items: results.map(r => { const it = reviewItem(r); delete it.status; delete it.reports; it.likes = r.likes || 0; return it; }) };
 }
 
 /* ---------- ルーティング ---------- */
@@ -477,6 +498,28 @@ export default {
       if (req.method === 'GET' && (m = p.match(/^\/v1\/reviews\/(\d{1,2})$/))) {
         const g = parseInt(m[1], 10); if (g < 1 || g > GM.MAX) return json({ error: 'gen' }, 404, h);
         return json(await listReviews(env, g), 200, { ...h, 'cache-control': 'public, max-age=300' });
+      }
+      if (req.method === 'POST' && (m = p.match(/^\/v1\/like\/([a-f0-9]{24})$/))) {
+        /* {cid, on}: on=true でいいね、false で取り消し。返り値 {ok, likes, liked} */
+        const body = await req.json().catch(() => ({}));
+        const salt = env.CLIENT_SALT || '', ip = req.headers.get('CF-Connecting-IP') || '';
+        const ipHash = await sha256(ip + '|' + salt);
+        const cid = (body && typeof body.cid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.cid)) ? body.cid : '';
+        const liker = cid ? await sha256('like|' + cid + '|' + salt) : ipHash;
+        const row = await env.DB.prepare("SELECT id FROM submissions WHERE id=? AND status='ok' AND review_status='ok' AND comment IS NOT NULL AND comment!=''").bind(m[1]).first();
+        if (!row) return json({ error: 'not_found' }, 404, h);
+        const on = !(body && body.on === false);
+        return await withLikes(env, async () => {
+          if (on) {
+            /* 同じ回線からの連打よけ（1日あたりの上限。既定 200） */
+            const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM likes WHERE ip_hash=? AND created_at>=?').bind(ipHash, now() - 86400).first();
+            if (((c && c.n) || 0) >= parseInt(env.LIKE_DAILY_MAX || '200', 10)) return json({ error: 'rate' }, 429, h);
+            await env.DB.prepare('INSERT OR IGNORE INTO likes (sub_id, liker, ip_hash, created_at) VALUES (?,?,?,?)').bind(m[1], liker, ipHash, now()).run();
+          } else {
+            await env.DB.prepare('DELETE FROM likes WHERE sub_id=? AND liker=?').bind(m[1], liker).run();
+          }
+          return json({ ok: true, likes: await likeCount(env, m[1]), liked: on }, 200, h);
+        });
       }
       if (req.method === 'POST' && (m = p.match(/^\/v1\/report\/([a-f0-9]{24})$/))) {
         const ip = req.headers.get('CF-Connecting-IP') || '';

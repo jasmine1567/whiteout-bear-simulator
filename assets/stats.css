@@ -466,3 +466,17 @@ details.faq .faq-a .g{font-size:10px;color:var(--muted);margin:0 5px 0 2px}
 .gen-prevnext a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:10px 12px;background:#fff;border:1px solid #e8eaf0;border-radius:14px;color:#1d2233;text-decoration:none;font-weight:700;line-height:1.45}
 .gen-prevnext a:hover{border-color:#ffc9a8}
 .gen-prevnext span{min-height:52px}
+
+/* ===== v161: 口コミの「いいね！」 ===== */
+.rv-foot{justify-content:space-between;align-items:center}
+.rv-like{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 13px;border:1px solid #e3e6ee;border-radius:999px;background:#fff;color:#5b6276;font-size:12.5px;font-weight:700;line-height:1;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s,color .15s}
+.rv-like svg{width:16px;height:16px;fill:currentColor;flex:none}
+.rv-like:hover{border-color:#ffb98f;color:#e85d12}
+.rv-like.on{border-color:#e85d12;background:#fff3ea;color:#e85d12}
+.rv-like-n{font-variant-numeric:tabular-nums}
+.rv-like-n:empty{display:none}
+.rv-like.pop svg{animation:rvPop .45s ease-out}
+.rv-good{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-weight:900;font-size:16px;letter-spacing:.05em;color:#e85d12;white-space:nowrap;pointer-events:none;text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.9);animation:rvGood .9s ease-out forwards}
+@keyframes rvGood{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}22%{opacity:1;transform:translate(-50%,-4px) scale(1.2)}60%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+@keyframes rvPop{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-14deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.rv-like.pop svg{animation:none}.rv-good{animation-duration:.6s}}

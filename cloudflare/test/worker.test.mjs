@@ -75,7 +75,7 @@ for (let i=0;i<40;i++) await call('POST','/v1/submit',{ days:1200+i, tier:['f2p'
   ratio:[1,4,95], damage: 1000000 + i*250000 + (i===39 ? 90000000 : 0) }, '10.0.0.'+i);
 for (let i=0;i<5;i++) await call('POST','/v1/submit',{ days:530+i, tier:'mid', inf:'gatot', lan:'mia', mks:'bradley' }, '10.0.1.'+i);
 await worker.scheduled({}, env);
-const s16 = JSON.parse(kv.get('stats:v2:gen:16')), s8 = JSON.parse(kv.get('stats:v2:gen:8')), sum = JSON.parse(kv.get('stats:v2:summary'));
+const s16 = JSON.parse(kv.get('stats:v4:gen:16')), s8 = JSON.parse(kv.get('stats:v4:gen:8')), sum = JSON.parse(kv.get('stats:v4:summary'));
 t('summary に全世代分', Object.keys(sum.gens).length>=16, JSON.stringify({g16:sum.gens[16], g8:sum.gens[8]}));
 t('第16世代 n=42 公開', s16.n===42 && s16.published===true, 'n='+s16.n);
 r = await call('GET','/v1/stats/summary');
@@ -172,7 +172,7 @@ console.log('--- 利用データの自動記録 ---');
   const sb = await call('POST','/v1/submit',{ gen:9, tier:'mid', inf:'jeronimo', lan:'mia', mks:'bradley', cid: cid(20), comment:'G9の感想' },'60.0.0.20');
   t('口コミ投稿に cid → 利用データに課金帯と投稿IDが付く', (x => x.spend_tier==='mid' && x.sub_id===sb.body.id)(db.prepare('select spend_tier, sub_id from usage where spend_tier is not null').get()));
   await worker.scheduled({}, env);
-  const s9 = JSON.parse(kv.get('stats:v2:gen:9'));
+  const s9 = JSON.parse(kv.get('stats:v4:gen:9'));
   t('第9世代 n=33（ok の利用データのみ・投稿は二重に数えない）', s9.n===33 && s9.published, 'n='+s9.n);
   t('集結主の人気ランキング', s9.slot.inf[0].id==='jeronimo' && s9.comps[0].ids.join()==='jeronimo,mia,bradley', JSON.stringify(s9.comps[0]));
   t('乗せ英雄の人気ランキング（英雄別・組み合わせ）', s9.joiners && s9.joiners.heroes[0].id==='jessie' && s9.joiners.heroes[0].pct===100 && s9.joiners.sets[0].ids.join()==='jasser,jessie,jessie,seoyoon', JSON.stringify(s9.joiners.sets[0]));
@@ -184,9 +184,9 @@ console.log('--- 利用データの自動記録 ---');
   t('summary の件数に利用データが入る', sm.gens[9].n===33, JSON.stringify(sm.gens[9]));
   /* 第5世代: 定時集計の時点では0件 → その後10件たまったら、次の閲覧で即公開される */
   for (let i=200;i<210;i++) await call('POST','/v1/usage', base(i, { gen: 5, leader:{ inf:{id:'jeronimo'}, lan:{id:'mia'}, mks:{id:'gwen'} }, joiners:['jessie','jasser'] }), '80.0.0.'+i);
-  t('集計前は KV 上は未公開', JSON.parse(kv.get('stats:v2:gen:5')).published===false);
+  t('集計前は KV 上は未公開', JSON.parse(kv.get('stats:v4:gen:5')).published===false);
   const g5 = (await call('GET','/v1/stats/5')).body;
-  t('10件に届いた世代は定時集計を待たず公開', g5.published===true && g5.n>=10 && g5.slot.mks[0].id==='gwen' && JSON.parse(kv.get('stats:v2:gen:5')).published===true, JSON.stringify({n:g5.n,p:g5.published}));
+  t('10件に届いた世代は定時集計を待たず公開', g5.published===true && g5.n>=10 && g5.slot.mks[0].id==='gwen' && JSON.parse(kv.get('stats:v4:gen:5')).published===true, JSON.stringify({n:g5.n,p:g5.published}));
   /* モデルの版数と実測値 */
   {
     const one = (w) => db.prepare('select damage, mv, observed from usage where cid_hash=(select cid_hash from usage where gen=3 order by created_at desc limit 1) and gen=3').get();
@@ -246,7 +246,7 @@ console.log('--- v150: 第17世代の初期値データの自動除外 ---');
   t('境目より前でも、第17世代の英雄がいる行は残る（集結主・乗せ）', st(3).status==='ok' && st(4).status==='ok');
   t('境目より後に届いた行は残る', st(1).status==='ok' && st(2).status==='ok');
   t('第17世代以外は対象外（境目より前の第16世代の行も残る）', db.prepare("select status from usage where gen=16 and team_atk=105").get().status==='ok');
-  const s17 = JSON.parse(kv.get('stats:v2:gen:17'));
+  const s17 = JSON.parse(kv.get('stats:v4:gen:17'));
   t('第17世代の集計は残った4件だけ（10件未満なので非公開）', s17.n===4 && s17.published===false, JSON.stringify({n:s17.n,p:s17.published}));
   await worker.scheduled({}, env);
   t('何度集計しても結果は同じ', db.prepare("select count(*) c from usage where gen=17 and status='flagged' and flag='gen_default'").get().c===12);
@@ -270,7 +270,7 @@ console.log('--- v150: ダメージ分位・要素別の分布・英雄の利用
   for (let i=0;i<60;i++) await call('POST','/v1/usage', g11(i), '11.0.'+(i>>4)+'.'+(i&15));
   await call('POST','/v1/usage', g11(60, { damage: 5 }), '11.0.9.9');
   await worker.scheduled({}, env);
-  const s = JSON.parse(kv.get('stats:v2:gen:11'));
+  const s = JSON.parse(kv.get('stats:v4:gen:11'));
   t('（準備）第11世代 61件', s.n===61 && s.published, 'n='+s.n);
   t('ダメージ分位は偏差値と同じ母集団（対数で外れ値を除く）: 上位が落ちない', s.damage.n===s.dev.n && s.damage.n===60, JSON.stringify(s.damage)+' dev.n='+s.dev.n);
   t('中央値≈1億・上位10%≈6.3億（対数で等間隔なので）', Math.abs(Math.log10(s.damage.median)-8)<0.05 && Math.abs(Math.log10(s.damage.p90)-8.8)<0.06, JSON.stringify(s.damage));
@@ -292,11 +292,11 @@ console.log('--- v150: ダメージ分位・要素別の分布・英雄の利用
   /* 口コミ投稿の集結主は「自分で選んだ」として数える。乗せは無いので乗せの人数には入らない */
   await call('POST','/v1/submit',{ gen:11, tier:'mid', inf:'hector', lan:'mia', mks:'rufus' },'11.1.0.1');
   await worker.scheduled({}, env);
-  const s2 = JSON.parse(kv.get('stats:v2:gen:11'));
+  const s2 = JSON.parse(kv.get('stats:v4:gen:11'));
   t('口コミ投稿: 集結主だけ数える（picked.nL +1・乗せは増えない）', s2.usage.picked.nL===nL+1 && s2.usage.picked.nJ===nJ && s2.usage.all.nL===62 && s2.usage.all.nJ===61, JSON.stringify({nL:s2.usage.picked.nL,nJ:s2.usage.picked.nJ}));
   const envP = { ...env, USAGE_PICKED_MIN: '1000' };
   await worker.scheduled({}, envP);
-  t('USAGE_PICKED_MIN に届かない間は全員の数字を使う', JSON.parse(kv.get('stats:v2:gen:11')).usage.use.l==='all');
+  t('USAGE_PICKED_MIN に届かない間は全員の数字を使う', JSON.parse(kv.get('stats:v4:gen:11')).usage.use.l==='all');
   await worker.scheduled({}, env);
   const v = mod.validateUsage(g11(1, { gc: 1, lt: true, jt: 0 }));
   const v0 = mod.validateUsage((o => { delete o.gc; delete o.lt; delete o.jt; return o; })(g11(1)));
@@ -332,7 +332,56 @@ console.log('--- v150: 列がまだ無い DB でも動く（Worker が自分で�
   const kv2 = new Map();
   const env2 = { ...env, DB: D12, STATS: { get: async k => kv2.get(k) ?? null, put: async (k, v) => { kv2.set(k, v); } } };
   let ok2 = true; try { await worker.scheduled({}, env2); } catch (e) { ok2 = false; console.log(String(e)); }
-  t('集計のときにも列が足される（保存より先に定時集計が走っても落ちない）', ok2 && old2.prepare("select name from pragma_table_info('usage')").all().filter(r => /gen_chosen|lead_touched|join_touched/.test(r.name)).length===3 && kv2.has('stats:v2:summary'));
+  t('集計のときにも列が足される（保存より先に定時集計が走っても落ちない）', ok2 && old2.prepare("select name from pragma_table_info('usage')").all().filter(r => /gen_chosen|lead_touched|join_touched/.test(r.name)).length===3 && kv2.has('stats:v4:summary'));
+}
+
+console.log('--- 口コミの「いいね」 ---');
+{
+  let r = await call('POST','/v1/submit',{ gen:4, tier:'mid', inf:'jeronimo', lan:'mia', mks:'alonso', comment:'いいねのテスト用' },'61.0.0.1');
+  const lid = r.body.id;
+  t('（準備）口コミを投稿', r.status===200 && /^[a-f0-9]{24}$/.test(lid||''), JSON.stringify(r.body).slice(0,120));
+  r = await call('POST','/v1/like/'+lid,{ cid:'aaaaaaaa1111', on:true },'61.0.0.2');
+  t('いいね → 1', r.status===200 && r.body.likes===1 && r.body.liked===true, JSON.stringify(r.body));
+  r = await call('POST','/v1/like/'+lid,{ cid:'aaaaaaaa1111', on:true },'61.0.0.2');
+  t('同じ人がもう一度押しても増えない', r.body.likes===1);
+  r = await call('POST','/v1/like/'+lid,{ cid:'bbbbbbbb2222', on:true },'61.0.0.2');
+  t('同じ回線でも別のブラウザなら数える → 2', r.body.likes===2);
+  r = await call('POST','/v1/like/'+lid,{ on:true },'61.0.0.3');
+  t('cid が無いときは回線で1回 → 3', r.body.likes===3);
+  r = await call('POST','/v1/like/'+lid,{ on:true },'61.0.0.3');
+  t('cid なしの連打は増えない', r.body.likes===3);
+  r = await call('POST','/v1/like/'+lid,{ cid:'aaaaaaaa1111', on:false },'61.0.0.2');
+  t('取り消し → 2', r.status===200 && r.body.likes===2 && r.body.liked===false, JSON.stringify(r.body));
+  r = await call('POST','/v1/like/'+lid,{ cid:'aaaaaaaa1111', on:false },'61.0.0.2');
+  t('取り消しを重ねても減りすぎない', r.body.likes===2);
+  r = await call('GET','/v1/reviews/4');
+  const it = (r.body.items||[]).find(x => x.id===lid);
+  t('口コミ一覧に likes が入る', it && it.likes===2 && r.body.items.every(x => typeof x.likes==='number'), JSON.stringify(it));
+  r = await call('POST','/v1/like/'+'0'.repeat(24),{ cid:'aaaaaaaa1111' },'61.0.0.2');
+  t('存在しない口コミ → 404', r.status===404);
+  db.prepare("update submissions set review_status='hidden' where id=?").run(lid);
+  r = await call('POST','/v1/like/'+lid,{ cid:'cccccccc3333' },'61.0.0.4');
+  t('非表示の口コミには付けられない → 404', r.status===404);
+  db.prepare("update submissions set review_status='ok' where id=?").run(lid);
+  const envLim = { ...env, LIKE_DAILY_MAX: '1' };
+  const rr = await worker.fetch(req('POST','/v1/like/'+lid,{ cid:'dddddddd4444' },'61.0.0.2'), envLim);
+  t('同じ回線の1日の上限を超えると 429', rr.status===429);
+  /* 古い DB（likes の表が無い）でも、Worker が自分で作る */
+  const old3 = new DatabaseSync(':memory:');
+  old3.exec(fs.readFileSync(new URL('../schema.sql', import.meta.url),'utf8')); old3.exec('DROP TABLE likes');
+  const D13 = { prepare: sql => ({ bind: (...a) => ({
+    first: async () => old3.prepare(sql).get(...a) ?? null,
+    all:   async () => ({ results: old3.prepare(sql).all(...a) }),
+    run:   async () => { const x = old3.prepare(sql).run(...a); return { meta: { changes: x.changes } }; } }) }) };
+  const env3 = { ...env, DB: D13, STATS: { get: async () => null, put: async () => {} } };
+  const c3 = async (...a) => { const x = await worker.fetch(req(...a), env3); return { status: x.status, body: await x.json() }; };
+  r = await c3('POST','/v1/submit',{ gen:4, tier:'mid', inf:'jeronimo', lan:'mia', mks:'alonso', comment:'古いDB' },'62.0.0.1');
+  const oid = r.body.id;
+  r = await c3('GET','/v1/reviews/4');
+  t('表が無くても口コミ一覧が返る（likes は 0）', r.status===200 && r.body.items.length===1 && r.body.items[0].likes===0, JSON.stringify(r.body).slice(0,160));
+  old3.exec('DROP TABLE likes');
+  r = await c3('POST','/v1/like/'+oid,{ cid:'eeeeeeee5555' },'62.0.0.2');
+  t('表が無くても、いいねで表が作られる', r.status===200 && r.body.likes===1 && old3.prepare("select count(*) c from likes").get().c===1, JSON.stringify(r.body));
 }
 
 console.log(`\n結果: ${pass} 件OK / ${fail} 件NG`);

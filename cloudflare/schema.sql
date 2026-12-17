@@ -73,3 +73,13 @@ CREATE TABLE IF NOT EXISTS usage (
 );
 CREATE INDEX IF NOT EXISTS idx_usage_win    ON usage(status, updated_at);
 CREATE INDEX IF NOT EXISTS idx_usage_client ON usage(client_hash, created_at);
+
+-- 口コミの「いいね」（v161）。liker = ブラウザの乱数ID（cid）のハッシュ。同じ人は1つの口コミに1回
+CREATE TABLE IF NOT EXISTS likes (
+  sub_id     TEXT    NOT NULL,
+  liker      TEXT    NOT NULL,
+  ip_hash    TEXT    NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (sub_id, liker)
+);
+CREATE INDEX IF NOT EXISTS idx_likes_ip ON likes(ip_hash, created_at);

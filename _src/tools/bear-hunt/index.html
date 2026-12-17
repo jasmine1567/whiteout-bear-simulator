@@ -25,8 +25,8 @@
 <meta property="og:type" content="website">
 <meta name="twitter:title" content="熊狩ダメージ・シミュレーター(ホワサバ非公式)">
 <meta name="twitter:description" content="英雄をえらんで兵数を入れるだけで熊狩りの集結のダメージポイントを予測。強化アドバイス付き。">
-<link rel="stylesheet" href="/assets/site.css?v=146">
-<link rel="stylesheet" href="/assets/stats.css?v=141">
+<link rel="stylesheet" href="/assets/site.css?v=161">
+<link rel="stylesheet" href="/assets/stats.css?v=161">
 <script>(function(){try{var en=/^\/en(\/|$)/.test(location.pathname);document.documentElement.setAttribute("data-wos-lang",en?"en":"ja");}catch(e){document.documentElement.setAttribute("data-wos-lang","ja");}})();</script>
 <style>
   :root{
@@ -229,11 +229,19 @@
 <script src="/assets/heroes.js?v=122"></script>
 <script src="/assets/bear-calc.js?v=127"></script>
 <script src="/assets/gen-map.js?v=122"></script>
-<script src="/assets/stats.js?v=139"></script>
+<script src="/assets/stats.js?v=161"></script>
 <script>
 window.WOS_TR = { "部隊攻撃力%（全兵種共通）": "Troop Attack % (all troops)", "部隊殺傷力%（全兵種共通）": "Troop Lethality % (all troops)", "敵被ダメ+25%(被ダメ枠)": "Enemy DMG-taken +25% (DMG-taken slot)", "敵被ダメ25(被ダメ枠)": "Enemy DMG-taken +25 (DMG-taken slot)", "敵防御-25%(防御down枠)": "Enemy DEF -25% (DEF-down slot)", "50%で被ダメ+10→50%(不幸の連鎖/被ダメ枠)": "50% chance enemy DMG-taken +10→50% (Chain of Misfortune / DMG-taken slot)", "💡 数字はどこを見る? 集結を組む編成画面に、全兵種共通の「部隊攻撃力/殺傷力」と、盾兵・槍兵・弓兵それぞれの攻撃%・殺傷%が表示されます。どちらも対応欄にそのまま入力してください(英雄・装備・研究などはゲーム側で合算済み)。英雄を入れ替えると編成画面の数字も変わるので、入れ替えたら入力し直してください。ペット発動スキルやバフアイテムは編成画面に出ないので、使う場合だけSTEP4で入力します。確率スキルを選ぶと結果に最低〜最高のダメージ幅が出ます。ガイドは右上の「❓ あそびかた」でいつでも再表示できます。": "💡 Where do I find these numbers? On the rally formation screen you'll see an all-troops Troop Attack/Lethality plus each troop type's Attack% / Lethality% for Infantry, Lancer and Marksman. Enter both into the matching fields (heroes, gear, research, etc. are already combined by the game). Swapping a hero changes the formation numbers, so re-enter them after a swap. Pet active skills and buff items aren't shown on the formation screen, so enter them in STEP 4 only if you use them. Probability skills produce a min–max damage range. You can reopen this guide anytime via the \"❓ How to use\" button at the top right.", "例: 10": "e.g. 10", "⚠ 集結主を入れ替えると、その兵種のSTEP2(ステータス)の攻撃%・殺傷%が自動で空になります。新しい編成画面の値を入力し直してください。": "⚠ Swapping a rally-leader hero clears that troop type's Attack% / Lethality% in STEP 2 (Stats). Re-enter the new formation-screen values.", "— 現在の世代を選び、集結主の英雄を盾・槍・弓 1人ずつ選びます(専用装備があればLvも設定)": "— Choose your current generation and pick the rally-leader heroes, one each of Inf/Lancer/Mks (set gear Lv if any).", "— 兵種Tierと、編成画面に出る兵種別の攻撃%・殺傷%を入力します(英雄を入れ替えたら入力し直し)": "— Enter your Troop Tier and the per-type Attack% / Lethality% shown on the formation screen (re-enter if you swap a hero).", "編成画面の数字をそのまま入力(0なら0)": "Enter the numbers from the formation screen as-is (0 means 0)", "📲 集結を組む「編成画面」の数値をそのまま入力します。全兵種共通の「部隊攻撃力/殺傷力」と、兵種別(盾兵/槍兵/弓兵)の攻撃%・殺傷%が別々に表示されるので、それぞれ対応欄に入力してください。ペット発動スキルやバフアイテムは編成画面に出ないので、使う場合のみSTEP4で入力してください。": "📲 Enter the values shown on the rally formation screen as-is. It lists an all-troops Troop Attack/Lethality and the per-type (Inf/Lancer/Mks) Attack% / Lethality% separately, so enter each into its matching field. Pet active skills and buff items aren't shown there, so enter them in STEP 4 only if you use them.", "同じ兵種の英雄とだけ入れ替え可能/スキル・専用装備は自動計算": "Swap only within the same troop type / skills & exclusive weapon auto-calculated", "⚠ 集結主を入れ替えると、その兵種のSTEP2(ステータス)の攻撃%・殺傷%が自動で空になります。編成画面を見て入力し直してください（英雄の遠征ステ・装備が編成画面の値に含まれるため）。": "⚠ When you swap a rally-leader hero, that troop type's Attack% / Lethality% in STEP 2 (Stats) is cleared automatically — re-enter it from the formation screen (each hero's expedition stats and gear are baked into the formation value).", "盾兵 英雄装備の殺傷%（頭／足）": "Inf hero-gear Lethality % (head / boots)", "槍兵 英雄装備の殺傷%（頭／足）": "Lancer hero-gear Lethality % (head / boots)", "弓兵 英雄装備の殺傷%（頭／足）": "Mks hero-gear Lethality % (head / boots)", "モードを選んで数字を入力(0なら0)": "Pick a mode and enter the numbers (0 means 0)", "かんたん入力": "Simple input", "詳細入力（比較用）": "Detailed input (compare)", "📲 かんたん入力：集結を組む「編成画面」に出る兵種別の攻撃%・殺傷%（英雄・装備を反映した値）を各欄にそのまま入力します。部隊欄・英雄装備の個別入力は不要。ペット発動スキルやバフアイテムは編成画面に出ない発動効果なので、使う場合のみSTEP4で入力してください。": "📲 Simple input: Enter the per-type Attack% / Lethality% from the rally formation screen (heroes and gear already reflected). No separate army or hero-gear inputs needed. Pet active skills and buff items aren't shown there, so enter them in STEP 4 only if you use them.", "🔬 詳細入力：領主アイコン→「ステータス」画面の素の値（部隊＋兵種別）を入力します。英雄の遠征ステは自動加算、英雄装備は下の欄で加算。集結主を入れ替えて比較したいときはこちら。": "🔬 Detailed input: Enter the raw values from the lord icon → \"Stats\" screen (army + per-type). Hero expedition stats are added automatically and hero gear is added in the fields below. Use this when you want to swap rally-leader heroes and compare.", "盾 英雄装備の殺傷%": "Inf hero-gear Lethality %", "槍 英雄装備の殺傷%": "Lancer hero-gear Lethality %", "弓 英雄装備の殺傷%": "Mks hero-gear Lethality %", "任意": "optional", "※ 各兵種の集結主英雄の「装備(Gear)」タブで、殺傷力(指揮)を持つ「頭(兜)」と「足(靴)」それぞれの「部隊 殺傷力(指揮)+%」を入力します。英雄装備は殺傷力のみ上昇(攻撃は不変／なければ0)。": "* In each rally-leader hero's Gear tab, enter the \"Troop Lethality (Command) +%\" of the Headgear and the Boots (the two lethality pieces). Hero gear raises Lethality only, not Attack (use 0 if none).", "※ この「合計攻撃%/合計殺傷%」が、同じ条件でかんたん入力したときの合計値と一致していれば、両モードの整合がとれています(基礎ステ＝編成画面の値)。": "* If this \"Total ATK% / Total Lethality%\" matches the total from Simple input under the same conditions, the two modes are consistent (base stat = formation-screen value).", "(熊狩では効果なし)": "(No effect in Bear Hunt)", "槍:3T毎に200%追撃": "Lancer: +200% extra hit every 3T", "槍:2回毎に100%追撃": "Lancer: +100% extra hit every 2 hits", "ホワサバ ツールラボ": "Whiteout Tools Lab", "> 熊狩ダメージ・シミュレーター": "> Bear Hunt Damage Simulator", "熊狩ダメージ・シミュレーター": "Bear Hunt Damage Simulator", "🎯 最適な兵種比率を計算": "🎯 Calculate optimal troop ratio", "この比率を適用": "Apply this ratio", "1%単位": "1% steps",  "運営者について": "About the operator", "運営者": "Operator", "⚠️ スキルの重複（枠かぶり）": "⚠️ Overlapping skills (same bucket)", "※ 同じ枠のスキルは加算合成で頭打ちになります。別の種類のスキルに替えると乗算で伸びる可能性があります。": "* Skills in the same bucket combine additively and plateau. Swapping to a different type of skill may multiply your output instead.", "※ 現在の英雄構成・ステータス・各種バフのまま、合計兵数を固定して最もダメージ期待値が高い比率を": "* With your current heroes, stats and buffs unchanged and the total troop count fixed, this finds the ratio with the highest expected damage, ", "で探します(5%粗探索→1%精査で高速化)。": " searching in 1% increments (5% coarse → 1% fine for speed).", "※ 同じ種類のスキル（与ダメ・攻撃・殺傷・確率系など）は集結主・参加者をまたいで加算合成（×ではなく＋）になり、重なるほど伸びが鈍ります。違う種類どうしは乗算です。「敵の被ダメUP（グエン・ミア等）」と「敵の防御低下（ヘンドリック・ライジーア・エステラ・エリノ等）」も、それぞれ与ダメUPとは別の枠です（同じ枠どうしは加算）。": "* Same-type skills (DMG, ATK, proc-based, etc.) that overlap across the rally leader and joiners combine additively (+, not ×) and plateau. \"DMG up\" and \"enemy damage-taken up\" (debuffs like Gwen, Mia, Hendrick) are separate buckets and multiply together, but two damage-taken-up effects (e.g. leader Mia + joiner Gwen) share one bucket and combine additively with diminishing returns. Different types combine multiplicatively.", "📊 計算の内訳を見る": "Show calculation breakdown", "集結1回の期待値": "Avg per rally", "📝 この比率を登録": "Register this ratio", "熊狩シミュ": "Bear Sim", "共有": "Share", "あそびかた": "How to use", "ホーム": "Home", "左英雄チェッカー": "Left-Hero", "兵士比率": "Troop Ratio", "ダメージ診断": "Damage Doctor", "王城戦": "Castle Battle", "兵器工場戦": "Foundry", "ツール一覧": "All Tools", "指揮官診断": "Commander", "攻略ガイド": "Guides", "&gt; 熊狩ダメージ・シミュレーター": "&gt; Bear Hunt Damage Simulator", "使い方": "How to use", "運営者情報": "About", "プライバシーポリシー": "Privacy", "利用規約": "Terms", "お問い合わせ": "Contact", "Whiteout Survival — Bear Hunt Damage Lab(非公式)": "Whiteout Survival — Bear Hunt Damage Lab (unofficial)", "熊狩ダメージ・": "Bear Hunt Damage ", "シミュレーター": "Simulator", "ステータスを登録して英雄をえらぶだけ。集結1回のダメージポイントを推定します。": "Just enter your stats and pick heroes to estimate the damage points of one rally.", "🔗 共有": "🔗 Share", "❓ あそびかた": "❓ How to use", "本ツールは『ホワイトアウト・サバイバル』の熊狩行動(Bear Hunt)で、集結1回あたりのダメージポイントを 推定する無料シミュレーターです。仕組みを詳しく知りたい方は": "A free simulator that estimates the damage points of one rally in Whiteout Survival's Bear Hunt. To learn how it works, see the", "熊狩攻略ガイド": "Bear Hunt guide", "、 入力方法に迷ったら": ", and if unsure how to enter values, see the", "使い方ページ": "how-to page", "をご覧ください。": ".", "🐻 あそびかた(4ステップ)": "🐻 How to use (4 steps)", "— 自分の": "— Enter your", "兵種Tier": "Troop Tier", "と": "and", "ステータス%": "stat %", "(部隊攻撃力/部隊殺傷力+兵種別の攻撃力/殺傷力)を登録": "(army ATK/Lethality + per-type ATK/Lethality)", "現在の世代": "current generation", "を選び、集結主の英雄を": ", then set the rally leader's heroes", "盾・槍・弓 1人ずつ": "one each of Inf/Lancer/Mks", "選択。専用装備があればLvも設定": ", and gear level if any.", "— 集結に乗る人たち(左端英雄)を": "— Pick the joiners' left heroes,", "4人": "4 of them", "えらぶ": ".", "— 兵士の合計数と比率を決める → 右の": "— Set total troops and ratio → the", "予測ダメージ": "predicted damage", "強化アドバイス": "upgrade advice", "が出ます": "appear on the right.", "ステータス%はどこを見ればいい?": "Where do I find the stat %?", "ゲーム画面左上の領主アイコン → プロフィール内の": "Tap the lord icon (top-left) → in your profile open", "「ステータス」": "\"Stats\"", "を開くと、 「部隊攻撃力」「部隊殺傷力」と「盾兵攻撃力」「盾兵殺傷力」…(兵種別)が並んでいます。": ". You'll see \"Army Attack\", \"Army Lethality\" and per-type values like \"Infantry Attack\", \"Infantry Lethality\".", "表示されている数字をそのまま": "Enter the shown numbers", "対応する欄に入力してください(合算はツール側で行います)。 集結主の英雄が持つ遠征ステータス(攻○○%)も自動で加算されます。 確率スキルを選ぶと結果に": "into the matching fields (the tool sums them). The leader heroes' expedition stats are added automatically. Picking probability skills shows a", "最低〜最高のダメージ幅": "min–max damage range", "が出ます。ガイドは右上の「❓ あそびかた」でいつでも再表示できます。": ". You can reopen this guide anytime via \"❓ How to use\".", "ガイドを閉じる ✕": "Close guide ✕", "あなたのステータスを登録": "Enter your stats", "必須": "required", "領主アイコン→「ステータス」画面の数字をそのまま入力(0なら0)": "Enter numbers from the lord \"Stats\" screen as-is (0 means 0)", "— 選択 —": "— select —", "部隊攻撃力%": "Army Attack %", "部隊殺傷力%": "Army Lethality %", "盾兵": "Infantry", "盾兵攻撃力%": "Inf Attack %", "盾兵殺傷力%": "Inf Lethality %", "槍兵": "Lancer", "槍兵攻撃力%": "Lancer Attack %", "槍兵殺傷力%": "Lancer Lethality %", "弓兵": "Marksman", "弓兵攻撃力%": "Mks Attack %", "弓兵殺傷力%": "Mks Lethality %", "⚠ Tier・部隊と兵種別の攻撃力/殺傷力を入力すると計算が始まります。": "⚠ Enter Tier, army and per-type ATK/Lethality to start calculating.", "Tier・部隊攻撃力/殺傷力・兵種別の攻撃力/殺傷力(計9項目)をすべて入力すると計算が始まります(0なら0と入力)。": "Enter all 9 fields (Tier, army & per-type ATK/Lethality) to start. Use 0 if it's zero.", "集結主の英雄(盾・槍・弓 各1人)": "Rally leader heroes (one each: Inf/Lancer/Mks)", "同じ兵種の英雄とだけ入れ替え可能/英雄の遠征ステ・専用装備も自動計算": "Swap only within the same troop type. Expedition stats & gear auto-calculated.", "現在の世代(サーバーの最新世代)": "Current generation (your server's latest)", "枠の色:": "Frame color:", "R(青)": "R (blue)", "SR(紫)": "SR (purple)", "SSR(金)": "SSR (gold)", "参加者の英雄を4人えらぶ": "Pick 4 joiner heroes", "各参加者の左端英雄の「第1遠征スキル」上位4枠": "Top 4 of each joiner's left hero first expedition skill", "スキルの": "", "種類をバラけさせる": "Spreading skill types", "(与ダメ/攻撃/殺傷/確率系)と掛け算で伸びます。": "(DMG/ATK/Lethality/proc) multiplies your output.", "兵士の数と比率": "Troops and ratio", "兵士の合計数": "Total troops", "比率プリセット(盾:槍:弓)": "Ratio presets (Inf:Lan:Mks)", "盾%": "Inf%", "槍%": "Lan%", "弓%": "Mks%", "＋ この比率を登録": "+ Save this ratio", "シリル天賦「狩人の心得」Lv(ポイント補正)": "Cyrille talent \"Hunter's Heart\" Lv (point bonus)", "罠強化ボーナス(対熊 攻撃+%)": "Trap upgrade bonus (anti-bear ATK +%)", "🎯 実測キャリブレーション(精度を上げたい人向け)": "🎯 Real-measure calibration (for accuracy)", "自分の実際の集結1回のダメージを入れて補正すると、Tier差・装備・ペット・専門家など未公開要素を一括吸収できます。": "Enter your real one-rally damage to calibrate; this absorbs hidden factors (Tier, gear, pets, experts).", "実測ダメージ(現在の設定と同条件の集結1回分)": "Measured damage (one rally, same setup as now)", "自動補正する": "Auto-calibrate", "リセット": "Reset",  "予測ダメージポイント(期待値)/ 集結1回": "Predicted damage points (avg) / rally", "🎲 確率スキルによるダメージ幅": "🎲 Damage range from probability skills", "合計攻撃%(盾/槍/弓)": "Total ATK% (Inf/Lan/Mks)", "合計殺傷%(盾/槍/弓)": "Total Lethality% (Inf/Lan/Mks)", "集結主スキルの効果": "Leader skill effect", "参加者スキルの効果": "Joiner skill effect", "罠・専用装備の効果": "Trap & gear effect", "実測での補正": "Calibration", "シリル補正": "Cyrille bonus", "📈 つぎに強化すると伸びるもの": "📈 What to upgrade next", "※ 現在の設定基準で「その1手で何%伸びるか」の順位。現在の世代より後の英雄は候補に含みません。": "Ranked by how much each single move raises damage, based on your current setup. Heroes newer than your generation are excluded.", "🔗 このページを共有": "🔗 Share this page", "𝕏 で共有": "Share on 𝕏", "𝕏 結果つきで共有": "Share with result", "URLコピー": "Copy URL", "英雄をえらぶ": "Pick a hero", "とじる": "Close", "枠": "slot", "常設": "Permanent", "タップして": "Tap to", "熊スキルなし(容量要員)": "No bear skill (capacity)", "専用装備Lv": "Gear Lv", "専用装備:": "Gear:", "熊補正なし": "no bear effect", "なし(Lv0)": "None (Lv0)", "外す": "Remove", "スキルLv": "Skill Lv", "削除": "Delete", "自動": "auto", "例: 120": "e.g. 120", "例: 80": "e.g. 80", "例: 180": "e.g. 180", "例: 70": "e.g. 70", "例: 38500000": "e.g. 38500000", "全兵種の攻撃力を+10%上げる(装備/研究/ペット)": "Raise all-troop ATK +10% (gear/research/pet)", "全兵種の殺傷力を+10%上げる(宝石/兜・靴鍛造)": "Raise all-troop Lethality +10% (charms/forging)", "兵種Tierを1段階上げる": "Upgrade troop Tier by one step", "✅ 登録OK。設定を変えるとリアルタイムで再計算されます。": "✅ Registered. Changes recalculate in real time.", "※ 実測校正済みの値です。": "Calibrated to your measurement.", "(0兵種ペナルティ中)": "(zero-troop penalty active)", "下限": "min", "上限": "max", "部隊攻撃力を+10%上げる(装備/研究/ペット)": "Raise Army Attack +10% (gear/research/pet)", "部隊殺傷力を+10%上げる(宝石/兜・靴鍛造)": "Raise Army Lethality +10% (charms/forging)", "作成: ": "By: ", " 不具合報告・ご意見は ": " Bugs/feedback: ", " まで。": ".", "第1スキルは熊で効果なし": "First skill has no bear effect", "熊向け攻撃スキル未登録/なし": "No registered bear attack skill", "兵のみ": "only", "盾兵の英雄": "Infantry heroes", "槍兵の英雄": "Lancer heroes", "弓兵の英雄": "Marksman heroes", "実測ダメージを入力してください": "Please enter measured damage", "STEP2の必須項目をすべて入力してから実行してください": "Fill all required STEP2 fields first", "比率を入力してください": "Please enter a ratio", "✅ URLをコピーしました": "✅ URL copied", "コピーできませんでした。アドレスバーからコピーしてください。": "Couldn't copy. Please copy from the address bar.", "STEP2の必須項目を入力してください。": "Please fill the required STEP2 fields.", "🐻 ホワサバ ツールラボ": "🐻 Whiteout Tools Lab", "> 熊狩ダメージ・シミュレーター": "> Bear Hunt Damage Simulator", "作成:": "By:", "不具合報告・ご意見は": "Bug reports & feedback:", "まで。": ".", "本ツールはファンメイドの非公式シミュレーターです。英雄マスタは2026年10月時点の調査(公式Wiki/公式タイムライン/アルテマ正規化、計65英雄)に基づきます。計算モデルは公開検証に基づく「制約付き推定」であり、内部式の完全復元ではありません。Whiteout Survival は Century Games の商標です。": "This is a fan-made, unofficial simulator. The hero master data is based on research as of June 2026 (official wiki / official timeline / normalized community data, 65 heroes total). The model is a constraint-based estimate from public verification, not a full reconstruction of the internal formula. Whiteout Survival is a trademark of Century Games.", "与ダメ25/攻撃25/4T毎与ダメ30/殺傷15": "DMG +25 / ATK +25 / every 4T DMG +30 / Lethality +15", "50%被ダメ+50/50%与ダメ+50": "50% DMG-taken +50 / 50% DMG +50", "50%で与ダメ50/40%で殺傷50": "50% chance DMG +50 / 40% chance Lethality +50", "4T毎に100%追加攻撃(+20%)": "every 4T 100% extra attack (+20%)", "与ダメ+5→25%(完全武装)": "DMG +5→25%", "与ダメ+5→25%(戦術演習)": "DMG +5→25%", "攻撃+5→25%(征伐の陣太鼓)": "ATK +5→25%", "ペット 攻撃力バフ%(兵科攻撃)": "Pet attack buff % (troop ATK)", "ペット 殺傷力バフ%(兵科殺傷)": "Pet lethality buff % (troop Lethality)",  "敵防御力ダウン%(巨大カメレオン)": "Enemy defense down % (Giant Chameleon)", "※ ペットのアクティブスキルは1回の集結で1つだけ有効です。ホラアナライオン(Cave Lion)=兵科攻撃+最大10%、サーベルタイガー(Saber-tooth Tiger)=兵科殺傷+最大10%、巨大カメレオン(Giant Chameleon)=敵部隊の防御力ダウン(熊への与ダメージが増加)。装備していない/使っていない欄は0のままでOKです。専用装備のステ上昇は集結主の各英雄カードでLvを設定すると自動反映されます。": "* Only one pet active skill applies per rally. Cave Lion = troop ATK up to +10%, Saber-tooth Tiger = troop Lethality up to +10%, Giant Chameleon = enemy troop defense down (raises damage to the bear). Leave unused fields at 0. Exclusive-gear stat boosts are applied automatically when you set each leader hero's gear level.", "集結攻撃": "Rally ATK", "集結殺傷": "Rally Lethality", "なし": "None", "なし(0)": "None (0)", "+10%(通常ブースト)": "+10% (standard boost)", "+20%(上位ブースト)": "+20% (advanced boost)", "※ 標準の設定による推定値です。実際のポイントとずれる場合は、下の実測キャリブレーションにあなたの実測値を入力すると、自動で補正され精度が上がります。": "* An approximate value with standard correction applied. For higher accuracy, enter your measured damage in the calibration below.", "バフアイテム 攻撃力(全兵科)": "Buff item: ATK (all troops)", "バフアイテム 殺傷力(全兵科)": "Buff item: Lethality (all troops)", "バフアイテム 敵防御力ダウン": "Buff item: enemy defense down", "※ 熊狩り直前に使う2時間のブーストアイテム。攻撃力・殺傷力は全兵科の各%に加算、敵防御力ダウンは熊への与ダメージを増やします。使う場合だけ選択してください。": "* 2-hour boost items used right before Bear Hunt. ATK/Lethality add to each troop %, and enemy defense-down raises damage to the bear. Select only if you use them.", "火晶レベル(FC)": "Fire Crystal level (FC)",  "FC0(なし)": "FC0 (none)", "📸 ビフォーアフター比較": "📸 Before / After comparison", "いまの結果を記録して、強化後の数字と並べて比較できます。": "Snapshot your current result and compare it side-by-side after upgrades.", "いまの結果を記録": "Snapshot current result", "記録を消す": "Clear snapshot", "画像を保存": "Save image", "💾 編成の保存・呼び出し": "💾 Save / load setups", "いまの入力一式に名前を付けて保存できます(この端末のブラウザに保存)。保存した編成は、ここの一覧か、ページ上部の「保存した編成を呼び出す」から呼び出せます。": "Name and save your whole input set (saved in this browser). Load a saved setup from the list here, or from “Load a saved setup” at the top of the page.", "例: メイン編成": "e.g. Main setup", "保存": "Save", "🔗 結果を共有": "🔗 Share your result", "𝕏 テキストで共有": "𝕏 Share as text", "𝕏 投稿画面をひらく": "𝕏 Open post screen", "📲 端末アプリで共有": "📲 Share via device", "🐻 熊狩ダメージ・": "🐻 Bear Hunt Damage ", "🖼 画像で共有": "🖼 Share with image", "分析結果を1枚の画像にまとめます。Xなどにそのまま投稿できます。": "Create a card image of your estimated damage and post it directly to X and more." };
 Object.assign(window.WOS_TR, {
   "💬 この構成の口コミを投稿": "💬 Post a review of this build",
+  "結果を画像で保存": "Save the result as an image",
+  "分析結果を1枚の画像にまとめて保存します。": "Saves your analysis as a single image.",
+  "リザルト画像を保存": "Save result image",
+  "みんなの口コミ": "Player reviews",
+  "同じ世代のプレーヤーの口コミです。参考になったものには「いいね！」を押せます。": "Reviews from players on the same generation. Tap “Like” on the ones that helped.",
+  "口コミを投稿する": "Post a review",
+  "統計（採用率・偏差値）には、シミュレーターを使うだけで匿名のまま自動で反映されます。ここでは、課金帯と「ひとこと」を添えて口コミを投稿できます。": "The stats (pick rates and scores) are filled in automatically and anonymously just by using the simulator. Here you can add your spending tier and a one-line comment to post a review.",
+  "とじる": "Close",
   "統計（採用率・偏差値）には、シミュレーターを使うだけで匿名のまま自動で反映されます。ここでは課金帯と「ひとこと」を添えて、世代ページに載る口コミを投稿できます。投稿するとあなたの課金帯の理論最適との差もその場で分かります。": "The stats (pick rates and scores) are filled in automatically and anonymously just by using the simulator. Here you can add your spending tier and a one-line comment to post a review shown on the generation page. You will also see how you compare with the theoretical best for your tier.",
   "📊 投稿フォームをひらく": "📊 Open the review form",
   "世代別統計を見る": "See generation stats",
@@ -965,26 +973,21 @@ Object.assign(window.WOS_TR, {
 </div>
 
 <div class="share" id="shareBox">
-  <h3 data-feat="sharehead">🔗 結果を共有</h3>
-  <p class="note" data-feat="sharehint">分析結果を1枚の画像にまとめます。Xなどにそのまま投稿できます。</p>
+  <h3 data-feat="sharehead">🔗 結果を画像で保存</h3>
+  <p class="note" data-feat="sharehint">分析結果を1枚の画像にまとめて保存します。</p>
   <div class="sbtns">
-    <button id="shareImg" data-feat="shareimg">🖼 画像で共有</button>
+    <button id="shareImg" data-feat="shareimg">🖼 リザルト画像を保存</button>
   </div>
   <div id="imgPreview" style="margin-top:10px"></div>
-  <div class="sbtns" id="imgActions" style="display:none;margin-top:8px">
-    <a id="imgDownload" class="ghost" download="whitesim-bear-hunt-report.png" data-feat="imgdl">画像を保存</a>
-    <button id="shareDevice" class="ghost" data-feat="sharedevice" style="display:none">📲 端末アプリで共有</button>
-    <button id="shareX" class="ghost" data-feat="sharexpost">𝕏 投稿画面をひらく</button>
-  </div>
   <p class="note" id="copyMsg"></p>
 </div>
 
 <div class="feat" id="statsBox">
-  <h3 data-feat="statshead">💬 この構成の口コミを投稿</h3>
-  <p class="note" data-feat="statshint">統計（採用率・偏差値）には、シミュレーターを使うだけで匿名のまま自動で反映されます。ここでは課金帯と「ひとこと」を添えて、世代ページに載る口コミを投稿できます。投稿するとあなたの課金帯の理論最適との差もその場で分かります。</p>
-  <div class="sbtns"><button id="statsOpen" data-feat="statsopen">📊 投稿フォームをひらく</button>
+  <h3>💬 <span id="rvHead">みんなの口コミ</span></h3>
+  <p class="note" data-feat="statshint">同じ世代のプレーヤーの口コミです。参考になったものには「いいね！」を押せます。</p>
+  <div id="simReviews" class="sim-reviews"></div>
+  <div class="sbtns"><button id="statsOpen" data-feat="statsopen">📊 口コミを投稿する</button>
     <a class="ghost" href="/stats/index.html" data-feat="statslink" style="display:inline-block;padding:9px 14px;text-decoration:none">世代別統計を見る</a></div>
-  <div id="stats-submit" style="display:none;margin-top:12px"></div>
 </div>
 
 <div class="feat" id="snapBox">
@@ -1009,6 +1012,15 @@ Object.assign(window.WOS_TR, {
 </div><!-- /rcol -->
 </div><!-- /grid -->
 <div style="height:24px"></div>
+
+<!-- 口コミの投稿フォーム（広いポップアップ。開閉は下のスクリプト「口コミ（v161）」） -->
+<div class="rv-overlay" id="rvOverlay">
+  <div class="rv-modal" role="dialog" aria-modal="true" aria-labelledby="rvModalT">
+    <div class="rv-modal-head"><h3 id="rvModalT" data-feat="rvmodal">口コミを投稿する</h3><a role="button" tabindex="0" class="rv-modal-x" id="rvModalClose" data-feat="rvclose">とじる</a></div>
+    <p class="note" data-feat="rvnote">統計（採用率・偏差値）には、シミュレーターを使うだけで匿名のまま自動で反映されます。ここでは、課金帯と「ひとこと」を添えて口コミを投稿できます。</p>
+    <div id="stats-submit"></div>
+  </div>
+</div>
 
 <div class="overlay" id="overlay">
   <div class="picker">
@@ -2253,23 +2265,34 @@ function applyState(o) {
 }
 
 /* ① ビフォーアフター比較 */
-var SNAP = null;
+var SNAP_KEY = "wsl_bear_snap_v1";
+var SNAP = (function () {
+  try {
+    var o = JSON.parse(localStorage.getItem(SNAP_KEY) || "null");
+    return o && o.score > 0 ? o : null;
+  } catch (_e) {
+    return null;
+  }
+})();
+var SNAP_ALL = false;
+function snapCapture() {
+  var e = P("ev"), st = snapState();
+  return {
+    score: g, t: Date.now(),
+    per: { inf: e.perClassScore.inf, lan: e.perClassScore.lan, mks: e.perClassScore.mks },
+    mL: e.mL, mJ: e.mJ, mX: e.mExtra,
+    f: st.f, leader: st.leader, joiner: st.joiner,
+  };
+}
+function snapStore() {
+  try {
+    if (SNAP) localStorage.setItem(SNAP_KEY, JSON.stringify(SNAP));
+    else localStorage.removeItem(SNAP_KEY);
+  } catch (_e) {}
+}
 function snapRender() {
   var box = k("snapResult"),
     clr = k("snapClear");
-  if (!SNAP) {
-    box.style.display = "none";
-    clr.style.display = "none";
-    return;
-  }
-  clr.style.display = "";
-  box.style.display = "block";
-  var cur = g || 0,
-    was = SNAP.score || 0,
-    diff = cur - was,
-    pct = was > 0 ? (diff / was) * 100 : 0;
-  var cls = diff > 0 ? "up" : diff < 0 ? "down" : "same",
-    sign = diff > 0 ? "+" : "";
   var L = window.t
     ? function (a, b) {
         return window.t(a, b);
@@ -2277,36 +2300,125 @@ function snapRender() {
     : function (a) {
         return a;
       };
-  box.innerHTML =
-    '<div class="snap-row"><span>' +
-    L("記録時", "Snapshot") +
-    '</span><span class="sv">' +
-    f(Math.ceil(was)) +
-    "</span></div>" +
-    '<div class="snap-row"><span>' +
-    L("現在", "Current") +
-    '</span><span class="sv">' +
-    f(Math.ceil(cur)) +
-    "</span></div>" +
-    '<div class="snap-diff ' +
-    cls +
-    '">' +
-    (diff === 0 ? L("変化なし", "No change") : sign + f(Math.ceil(diff)) + " (" + sign + pct.toFixed(1) + "%)") +
-    "</div>";
+  k("snapTake").textContent = SNAP ? L("いまの結果で記録し直す", "Replace the record with the current result") : L("いまの結果を記録", "Record the current result");
+  if (!SNAP) {
+    box.style.display = "none";
+    clr.style.display = "none";
+    return;
+  }
+  clr.style.display = "";
+  box.style.display = "block";
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  };
+  var hname = function (id) {
+    var hh = id ? h(id) : null;
+    if (!hh) return "—";
+    return L("ja", "en") === "en" && window.WOS_HERO_EN && window.WOS_HERO_EN[id] ? window.WOS_HERO_EN[id] : hh.name;
+  };
+  var cur = g ? snapCapture() : null, was = SNAP;
+  /* 記録した日 */
+  var d = new Date(was.t || 0), days = Math.floor((Date.now() - (was.t || 0)) / 86400000);
+  var when = was.t
+    ? d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2)
+      + (days >= 1 ? L("（" + days + "日前）", " (" + days + " day" + (days > 1 ? "s" : "") + " ago)") : L("（今日）", " (today)"))
+    : L("日時の記録なし", "no date recorded");
+  var html = '<div class="snap-when">' + L("記録した日: ", "Recorded: ") + "<b>" + when + "</b></div>";
+  if (!cur) {
+    box.innerHTML = html + '<div class="snap-row"><span>' + L("記録時", "Snapshot") + '</span><span class="sv">' + f(Math.ceil(was.score)) + "</span></div>"
+      + '<p class="note">' + L("いまの結果が出ると、ここに比較が表示されます。", "The comparison appears here once the current result is calculated.") + "</p>";
+    return;
+  }
+  var diff = cur.score - was.score, pct = was.score > 0 ? (diff / was.score) * 100 : 0;
+  var cls = diff > 0 ? "up" : diff < 0 ? "down" : "same", sign = diff > 0 ? "+" : "";
+  html += '<div class="snap-row"><span>' + L("記録時", "Snapshot") + '</span><span class="sv">' + f(Math.ceil(was.score)) + "</span></div>"
+    + '<div class="snap-row"><span>' + L("現在", "Current") + '</span><span class="sv">' + f(Math.ceil(cur.score)) + "</span></div>"
+    + '<div class="snap-diff ' + cls + '">' + (diff === 0 ? L("変化なし", "No change") : sign + f(Math.ceil(diff)) + " (" + sign + pct.toFixed(1) + "%)") + "</div>";
+  /* 内訳。記録に内訳が無い（v160 以前に記録した）ときは合計だけ */
+  if (!was.f) {
+    box.innerHTML = html + '<p class="note">' + L("この記録には内訳がありません。「いまの結果で記録し直す」を押すと、次回から項目ごとに比較できます。", "This record has no breakdown. Record again to compare item by item next time.") + "</p>";
+    return;
+  }
+  var rows = [];
+  var num = function (v) { var x = parseFloat(v); return isFinite(x) ? x : null; };
+  var fmtN = function (x, dec) { return x == null ? "—" : Math.abs(x) >= 1000 ? f(Math.round(x)) : (dec ? x.toFixed(dec) : String(Math.round(x * 100) / 100)); };
+  /* group, label, before, after, kind: "big"（大きい数・%差も出す）/ "mul"（倍率）/ "num" / "txt" */
+  var addNum = function (grp, label, a, b, kind) {
+    var changed = a !== b && !(a == null && b == null);
+    var av = kind === "mul" ? (a == null ? "—" : "×" + a.toFixed(2)) : fmtN(a), bv = kind === "mul" ? (b == null ? "—" : "×" + b.toFixed(2)) : fmtN(b), dl = "", c = "same";
+    if (changed && a != null && b != null) {
+      var dd = b - a, s = dd > 0 ? "+" : "";
+      c = dd > 0 ? "up" : "down";
+      if (kind === "big" || kind === "mul") dl = (a ? s + ((dd / a) * 100).toFixed(1) + "%" : "");
+      else dl = s + fmtN(dd);
+    }
+    rows.push({ g: grp, l: label, a: av, b: bv, d: dl, c: c, ch: changed });
+  };
+  var addTxt = function (grp, label, a, b) { rows.push({ g: grp, l: label, a: a, b: b, d: a !== b ? L("変更", "changed") : "", c: a !== b ? "chg" : "same", ch: a !== b }); };
+  var G1 = L("結果の内訳", "Result breakdown"), G2 = L("ステータス", "Stats"), G3 = L("兵士", "Troops"), G4 = L("集結主", "Rally leaders"), G5 = L("乗せ英雄", "Joiners"), G6 = L("その他の補正", "Other bonuses");
+  addNum(G1, L("盾兵のダメージ", "Infantry damage"), was.per.inf, cur.per.inf, "big");
+  addNum(G1, L("槍兵のダメージ", "Lancer damage"), was.per.lan, cur.per.lan, "big");
+  addNum(G1, L("弓兵のダメージ", "Marksman damage"), was.per.mks, cur.per.mks, "big");
+  addNum(G1, L("集結主スキルの効果", "Rally-leader skills"), was.mL, cur.mL, "mul");
+  addNum(G1, L("参加者スキルの効果", "Joiner skills"), was.mJ, cur.mJ, "mul");
+  addNum(G1, L("罠・専用装備の効果", "Trap & gear"), was.mX, cur.mX, "mul");
+  var F = function (o, id) { return num(o.f[id]); };
+  [["tier", L("兵種Tier", "Troop tier")], ["fcLevel", L("火晶レベル", "Fire Crystal level")], ["teamAtk", L("部隊攻撃力%", "Troop Attack %")], ["teamLeth", L("部隊殺傷力%", "Troop Lethality %")],
+   ["atkInf", L("盾兵攻撃力%", "Infantry Attack %")], ["lethInf", L("盾兵殺傷力%", "Infantry Lethality %")], ["atkLan", L("槍兵攻撃力%", "Lancer Attack %")], ["lethLan", L("槍兵殺傷力%", "Lancer Lethality %")],
+   ["atkMks", L("弓兵攻撃力%", "Marksman Attack %")], ["lethMks", L("弓兵殺傷力%", "Marksman Lethality %")]].forEach(function (x) { addNum(G2, x[1], F(was, x[0]), F(cur, x[0]), "num"); });
+  [["totalTroops", L("兵士の合計数", "Total troops")], ["nInf", L("盾兵の数", "Infantry")], ["nLan", L("槍兵の数", "Lancers")], ["nMks", L("弓兵の数", "Marksmen")]].forEach(function (x) { addNum(G3, x[1], F(was, x[0]), F(cur, x[0]), "num"); });
+  var ratio = function (o) { return [o.f.rI, o.f.rL, o.f.rM].map(function (v) { return v === "" || v == null ? "—" : v; }).join(":"); };
+  addTxt(G3, L("比率（盾:槍:弓）", "Ratio (Inf:Lan:Mks)"), ratio(was), ratio(cur));
+  var CLSN = { inf: L("盾", "Inf"), lan: L("槍", "Lan"), mks: L("弓", "Mks") };
+  var lead = function (o) {
+    var m = {};
+    (o.leader || []).forEach(function (x) { if (!x) return; var hh = h(x.heroId); if (hh) m[hh.cls] = x; });
+    return m;
+  };
+  var lw = lead(was), lc = lead(cur);
+  ["inf", "lan", "mks"].forEach(function (c) {
+    var a = lw[c], b = lc[c];
+    addTxt(G4, CLSN[c] + L("の英雄", " hero"), a ? hname(a.heroId) : "—", b ? hname(b.heroId) : "—");
+    addNum(G4, CLSN[c] + L(" スキルLv", " skill Lv"), a ? a.lv : null, b ? b.lv : null, "num");
+    addNum(G4, CLSN[c] + L(" 専用装備Lv", " gear Lv"), a ? a.gear || 0 : null, b ? b.gear || 0 : null, "num");
+  });
+  var join = function (o) { return (o.joiner || []).filter(Boolean).map(function (x) { return hname(x.heroId) + " Lv" + x.lv; }); };
+  var jw = join(was), jc = join(cur);
+  for (var i = 0; i < Math.max(jw.length, jc.length, 1); i++) addTxt(G5, L("乗せ ", "Joiner ") + (i + 1), jw[i] || "—", jc[i] || "—");
+  [["cyril", L("シリル天賦Lv", "Cyrille talent Lv")], ["trapBonus", L("罠強化ボーナス%", "Trap bonus %")], ["petAtk", L("ペット 攻撃力%", "Pet Attack %")], ["petLeth", L("ペット 殺傷力%", "Pet Lethality %")],
+   ["petDefDown", L("敵防御力ダウン%", "Enemy Defense down %")], ["buffItem", L("バフ 攻撃力", "Buff: Attack")], ["buffLeth", L("バフ 殺傷力", "Buff: Lethality")], ["buffDef", L("バフ 敵防御ダウン", "Buff: Defense down")]]
+    .forEach(function (x) { addNum(G6, x[1], F(was, x[0]), F(cur, x[0]), "num"); });
+  var nCh = rows.filter(function (r) { return r.ch; }).length, show = rows.filter(function (r) { return SNAP_ALL || r.ch; });
+  html += '<div class="snap-dhead"><b>' + L("どこが変わったか", "What changed") + "</b><span>" + (nCh ? L(nCh + "項目に変化", nCh + " item" + (nCh > 1 ? "s" : "") + " changed") : L("入力は記録時と同じです", "Inputs are the same as the record")) + "</span></div>";
+  if (show.length) {
+    var last = "";
+    html += '<div class="snap-table"><div class="snap-tr snap-th"><span></span><span>' + L("記録時", "Before") + "</span><span>" + L("現在", "Now") + "</span><span>" + L("差", "Diff") + "</span></div>";
+    show.forEach(function (r) {
+      if (r.g !== last) { html += '<div class="snap-grp">' + esc(r.g) + "</div>"; last = r.g; }
+      html += '<div class="snap-tr' + (r.ch ? " ch" : "") + '"><span class="sl">' + esc(r.l) + '</span><span class="sa">' + esc(r.a) + '</span><span class="sb">' + esc(r.b) + '</span><span class="sd ' + r.c + '">' + esc(r.d) + "</span></div>";
+    });
+    html += "</div>";
+  }
+  html += '<a role="button" tabindex="0" class="snap-toggle" id="snapToggle">' + (SNAP_ALL ? L("変わった項目だけ表示", "Show changed items only") : L("すべての項目を表示", "Show all items")) + "</a>";
+  box.innerHTML = html;
+  var tg = k("snapToggle");
+  if (tg) tg.onclick = function () { SNAP_ALL = !SNAP_ALL; snapRender(); };
 }
 function snapInit() {
   k("snapTake").onclick = function () {
-    if (!g) {
-      k("copyMsg") && 0;
-      return;
-    }
-    SNAP = { score: g };
+    if (!g) return;
+    SNAP = snapCapture();
+    snapStore();
     snapRender();
   };
   k("snapClear").onclick = function () {
     SNAP = null;
+    snapStore();
     snapRender();
   };
+  snapRender();
 }
 
 /* ② 結果を画像で共有 */
@@ -2367,16 +2479,8 @@ function buildResultCanvas() {
   return cv;
 }
 function imgInit() {
+  /* v161: ボタンは「リザルト画像を保存」の1つだけ。押すと画像を作って保存し、下に同じ画像を表示する（保存できない端末では長押しで保存） */
   k("shareImg").onclick = function () {
-    if (!g) {
-      k("copyMsg").textContent = window.t
-        ? window.t("先に必須項目を入力してください。", "Enter the required fields first.")
-        : "先に必須項目を入力してください。";
-      setTimeout(function () {
-        k("copyMsg").textContent = "";
-      }, 2500);
-      return;
-    }
     var L = window.t
       ? function (a, b) {
           return window.t(a, b);
@@ -2384,63 +2488,26 @@ function imgInit() {
       : function (a) {
           return a;
         };
-    var cv = buildResultCanvas();
-    var shareText = window.WOS_shareText
-      ? window.WOS_shareText()
-      : L("熊狩の予測ダメージは " + f(g) + " pt!", "My Bear Hunt estimate: " + f(g) + " pt!") + L(" #ホワサバ", " #WhiteoutSurvival #BearHunt");
-    // 画像を生成してプレビュー表示(これが確実に成功する基本フロー)
-    var url = cv.toDataURL("image/png");
+    if (!g) {
+      k("copyMsg").textContent = L("先に必須項目を入力してください。", "Enter the required fields first.");
+      setTimeout(function () {
+        k("copyMsg").textContent = "";
+      }, 2500);
+      return;
+    }
+    var cv = buildResultCanvas(), url = cv.toDataURL("image/png");
     k("imgPreview").innerHTML =
-      '<img src="' + url + '" alt="result" style="width:100%;border-radius:10px;border:1px solid var(--line)">';
-    k("imgDownload").href = url;
-    k("imgActions").style.display = "flex";
-    // X投稿画面リンク
-    k("shareX").onclick = function () {
-      var u = encodeURIComponent(location.href),
-        tx = encodeURIComponent(shareText);
-      var w = window.open("https://twitter.com/intent/tweet?text=" + tx + "&url=" + u, "_blank", "noopener,noreferrer");
-      w && (w.opener = null);
-    };
-    // 端末アプリで共有(スマホ等で画像を直接共有できる場合のみボタンを出す)
-    var canFileShare = false;
+      '<img src="' + url + '" alt="' + L("リザルト画像", "Result image") + '" style="width:100%;border-radius:10px;border:1px solid var(--line)">';
     try {
-      var testFile = new File([new Blob([""], { type: "image/png" })], "t.png", { type: "image/png" });
-      canFileShare = !!(navigator.canShare && navigator.canShare({ files: [testFile] }));
-    } catch (e) {
-      canFileShare = false;
-    }
-    var devBtn = k("shareDevice");
-    if (canFileShare && devBtn) {
-      devBtn.style.display = "";
-      devBtn.onclick = function () {
-        try {
-          cv.toBlob(function (blob) {
-            if (!blob) return;
-            var file = new File([blob], "bear-hunt-result.png", { type: "image/png" });
-            navigator
-              .share({ files: [file], text: shareText, title: L("熊狩りダメージ予測", "Bear Hunt Damage") })
-              .then(function () {
-                k("copyMsg").textContent = "";
-              })
-              .catch(function () {
-                /* ユーザーがキャンセル等。エラー表示しない */ k("copyMsg").textContent = "";
-              });
-          }, "image/png");
-        } catch (e) {
-          k("copyMsg").textContent = "";
-        }
-      };
-    } else if (devBtn) {
-      devBtn.style.display = "none";
-    }
-    // 成功メッセージ(PCでもエラーに見えない案内)
-    k("copyMsg").textContent = L(
-      "画像を作成しました。①「画像を保存」→ ②「投稿画面をひらく」→ ③ 保存した画像を添付、の順で投稿できます。スマホは「端末アプリで共有」が早いです。",
-      "Image ready: (1) Save image, (2) open the post screen, (3) attach the saved image. On mobile, \u201cShare via app\u201d is quicker.",
-    );
-    setTimeout(function () {
-      k("copyMsg").textContent = "";
-    }, 12000);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "whitesim-bear-hunt-report.png";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_e) {}
+    k("copyMsg").textContent = L("画像を保存しました。保存されないときは、上の画像を長押し（パソコンは右クリック）して保存してください。", "Image saved. If it was not saved, long-press (or right-click) the image above to save it.");
   };
 }
 
@@ -2473,13 +2540,27 @@ function presetRender() {
     box.innerHTML = '<p class="note">' + L("保存した編成はまだありません。", "No saved setups yet.") + "</p>";
     return;
   }
+  var fmtT = function (t) {
+    if (!t) return L("更新日の記録なし", "no date recorded");
+    var d = new Date(t);
+    return L("最終更新 ", "Updated ") + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() + " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  };
   box.innerHTML = "";
   list.forEach(function (p, i) {
     var row = document.createElement("div");
     row.className = "preset-item";
+    var info = document.createElement("div");
+    info.className = "pinfo";
     var nm = document.createElement("span");
     nm.className = "pname";
     nm.textContent = p.name;
+    var dt = document.createElement("span");
+    dt.className = "pdate";
+    dt.textContent = fmtT(p.t);
+    info.appendChild(nm);
+    info.appendChild(dt);
+    var acts = document.createElement("div");
+    acts.className = "pacts";
     var ld = document.createElement("button");
     ld.className = "pload";
     ld.textContent = L("呼び出す", "Load");
@@ -2489,19 +2570,48 @@ function presetRender() {
         if (window.gtag) gtag("event", "load_setup", { tool: "bear_hunt" });
       } catch (_e) {}
     };
+    /* 上書き: いまの入力でこの編成を置き換える（押し間違いを防ぐため、2回押して確定） */
+    var ow = document.createElement("button");
+    ow.className = "pover";
+    ow.textContent = L("上書き", "Overwrite");
+    var armed = false, tm = null;
+    ow.onclick = function () {
+      if (!armed) {
+        armed = true;
+        ow.classList.add("arm");
+        ow.textContent = L("いまの入力で上書き → はい", "Overwrite with current inputs → Yes");
+        tm = setTimeout(function () {
+          armed = false;
+          ow.classList.remove("arm");
+          ow.textContent = L("上書き", "Overwrite");
+        }, 5000);
+        return;
+      }
+      clearTimeout(tm);
+      var a = presetLoad();
+      if (a[i]) {
+        a[i] = { name: a[i].name, state: snapState(), t: Date.now() };
+        presetStore(a);
+      }
+      presetRender();
+      try {
+        if (window.gtag) gtag("event", "overwrite_setup", { tool: "bear_hunt" });
+      } catch (_e) {}
+    };
     var dl = document.createElement("button");
     dl.className = "pdel";
-    dl.textContent = "✕";
-    dl.title = L("削除", "Delete");
+    dl.textContent = L("削除", "Delete");
     dl.onclick = function () {
       var a = presetLoad();
       a.splice(i, 1);
       presetStore(a);
       presetRender();
     };
-    row.appendChild(nm);
-    row.appendChild(ld);
-    row.appendChild(dl);
+    acts.appendChild(ld);
+    acts.appendChild(ow);
+    acts.appendChild(dl);
+    row.appendChild(info);
+    row.appendChild(acts);
     box.appendChild(row);
   });
 }
@@ -2548,7 +2658,11 @@ function presetInit() {
     var nm = (k("presetName").value || "").trim();
     if (!nm) nm = L("無題の編成", "Untitled");
     var a = presetLoad();
-    a.unshift({ name: nm.slice(0, 20), state: snapState() });
+    /* 同じ名前があれば置き換える（同名が並ばないように）。保存した日時も記録する */
+    var nm20 = nm.slice(0, 20), ix = -1;
+    a.forEach(function (x, n) { if (x.name === nm20) ix = n; });
+    if (ix >= 0) a.splice(ix, 1);
+    a.unshift({ name: nm20, state: snapState(), t: Date.now() });
     if (a.length > 12) a = a.slice(0, 12);
     presetStore(a);
     k("presetName").value = "";
@@ -2665,11 +2779,36 @@ try {
   else document.addEventListener('DOMContentLoaded', mount);
 })();
 
-/* ===== 世代別統計への投稿（stats.js のフォームをシミュレーターの状態で初期化） ===== */
+/* ===== 口コミ（v161）: 選んだ世代の口コミを結果欄に表示／投稿フォームは広いポップアップで開く ===== */
 (function(){
-  var btn=document.getElementById('statsOpen'), box=document.getElementById('stats-submit');
-  if(!btn||!box||!window.WOS_STATS) return;
-  btn.addEventListener('click', function(){
+  var btn=document.getElementById('statsOpen'), box=document.getElementById('stats-submit'), ov=document.getElementById('rvOverlay');
+  var list=document.getElementById('simReviews'), head=document.getElementById('rvHead'), sel=document.getElementById('curGen');
+  var T=function(a,b){ return window.t ? window.t(a,b) : a; };
+  /* --- 結果欄の口コミ --- */
+  var shown=null;
+  function reviews(){
+    if(!list) return;
+    var gen=sel ? parseInt(sel.value,10) : 0;
+    if(gen===shown) return;
+    shown=gen;
+    if(head) head.textContent = gen ? T('第'+gen+'世代の口コミ','Gen '+gen+' reviews') : T('みんなの口コミ','Player reviews');
+    if(!gen || !window.WOS_STATS || !window.WOS_STATS.renderReviews){
+      list.removeAttribute('data-reviews'); list.className='sim-reviews rv-none';
+      list.innerHTML='<p class="live-note">'+T('STEP1で世代を選ぶと、その世代の口コミが表示されます。','Choose your generation in STEP 1 to see reviews for it.')+'</p>';
+      return;
+    }
+    list.setAttribute('data-reviews', gen); list.className='sim-reviews';
+    list.innerHTML='<p class="live-note">'+T('読み込み中…','Loading…')+'</p>';
+    window.WOS_STATS.renderReviews(gen, { box:list, visible:3, byLikes:true,
+      emptyText:T('第'+gen+'世代の口コミはまだありません。最初の口コミを投稿してみませんか？','No reviews for Gen '+gen+' yet — be the first to post one.') });
+  }
+  if(sel) sel.addEventListener('change', reviews);
+  setInterval(reviews, 2000);   /* 編成の呼び出しなどで世代が変わったときも追従 */
+  reviews();
+  /* --- 投稿フォーム（ポップアップ） --- */
+  if(!btn||!box||!ov||!window.WOS_STATS) return;
+  function close(){ ov.classList.remove('show'); document.documentElement.classList.remove('rv-lock'); shown=null; reviews(); try{ btn.focus(); }catch(e){} }
+  function open(){
     var num=function(id){ var el=document.getElementById(id); var v=el?parseFloat(el.value):NaN; return isFinite(v)?v:null; };
     var nI=num('nInf')||0, nL=num('nLan')||0, nM=num('nMks')||0, tot=nI+nL+nM;
     var ratio = tot>0 ? [Math.round(nI/tot*100), Math.round(nL/tot*100), 0] : null;
@@ -2682,11 +2821,16 @@ try {
       /* ダメージ: 実測を入力していればそれ、なければ結果欄の予測値（転記不要） */
       damage: num('observed') || ((typeof g==='number' && isFinite(g) && g>0) ? Math.round(g) : null),
       gear: [byCls.inf&&byCls.inf.gear, byCls.lan&&byCls.lan.gear, byCls.mks&&byCls.mks.gear] };
-    box.style.display='';
     window.WOS_STATS.mountForm(box, { prefill: pre });
-    btn.style.display='none';
+    ov.classList.add('show'); document.documentElement.classList.add('rv-lock');
+    var m=ov.querySelector('.rv-modal'); if(m) m.scrollTop=0;
+    try{ document.getElementById('rvModalClose').focus(); }catch(e){}
     try{ if(window.WOS_TRACK) WOS_TRACK('stats_form_open',{from:'bear-hunt'}); }catch(e){}
-  });
+  }
+  btn.addEventListener('click', open);
+  document.getElementById('rvModalClose').addEventListener('click', close);
+  ov.addEventListener('mousedown', function(e){ if(e.target===ov) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && ov.classList.contains('show')) close(); });
 })();
 </script>
 <script src="/assets/bear-ratio.js?v=129"></script>

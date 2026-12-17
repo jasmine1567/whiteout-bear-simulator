@@ -181,7 +181,7 @@
   };
 
   /* ---------- 世代ページ: 口コミ（投稿フォームの「ひとこと」付き投稿を Worker から取得） ---------- */
-  var RV_VISIBLE = 5;   /* これを超えたら枠内スクロール */
+  var RV_VISIBLE_DEF = 5;   /* これを超えたら枠内スクロール */
   var RV_LS = 'wos_stats_reported';
   function fmtDate(sec){ var d = new Date(sec * 1000); if(isNaN(d)) return ''; return d.toLocaleDateString(EN ? 'en-US' : 'ja-JP', { year:'numeric', month:'short', day:'numeric' }); }
   function reported(){ try{ return JSON.parse(localStorage.getItem(RV_LS) || '[]'); }catch(e){ return []; } }
@@ -194,7 +194,52 @@
       + '<div class="rv-head"><span class="rv-tier ' + esc(it.tier) + '">' + esc(EN ? T.label_en : T.label) + '</span><b>' + who + '</b><time>' + fmtDate(it.at) + '</time></div>'
       + '<div class="rv-build">' + heroHtml(it.inf, true) + ' ' + heroHtml(it.lan, true) + ' ' + heroHtml(it.mks, true) + dmg + '</div>'
       + '<div class="rv-text">' + esc(it.comment).replace(/\n/g, '<br>') + '</div>'
-      + '<div class="rv-foot"><button type="button" class="rv-report"' + (rep ? ' disabled' : '') + '>' + (rep ? t('通報済み','Reported') : '⚑ ' + t('通報','Report')) + '</button></div></div>';
+      + '<div class="rv-foot">' + likeBtn(it)
+      + '<button type="button" class="rv-report"' + (rep ? ' disabled' : '') + '>' + (rep ? t('通報済み','Reported') : '⚑ ' + t('通報','Report')) + '</button></div></div>';
+  }
+  /* ---------- 口コミの「いいね」 ----------
+     押すと GOOD! の演出つきで数が増え、もう一度押すと取り消し。押したかどうかは端末に覚える（wos_rv_liked）。
+     送るのは {cid, on}。cid は利用データと同じブラウザの乱数ID（無ければ送らず、回線単位で1回になる）。 */
+  var LK_LS = 'wos_rv_liked';
+  var LK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>';
+  function liked(){ try{ return JSON.parse(localStorage.getItem(LK_LS) || '[]'); }catch(e){ return []; } }
+  function setLiked(id, on){ try{ var a = liked().filter(function(x){ return x !== id; }); if(on) a.push(id); localStorage.setItem(LK_LS, JSON.stringify(a.slice(-500))); }catch(e){} }
+  function likeBtn(it){
+    var on = liked().indexOf(it.id) >= 0, n = Math.max(it.likes || 0, on ? 1 : 0);
+    return '<button type="button" class="rv-like' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-n="' + n + '">' + LK_ICON
+      + '<span class="rv-like-t">' + t('いいね！','Like') + '</span><b class="rv-like-n">' + (n || '') + '</b></button>';
+  }
+  function likePaint(b, on, n){
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('data-n', n);
+    b.querySelector('.rv-like-n').textContent = n > 0 ? n : '';
+  }
+  function likeFx(b){
+    var fx = D.createElement('span'); fx.className = 'rv-good'; fx.textContent = 'GOOD!'; fx.setAttribute('aria-hidden', 'true');
+    var old = b.querySelector('.rv-good'); if(old) b.removeChild(old);
+    b.appendChild(fx); b.classList.add('pop');
+    /* 消すのはアニメーションが終わったとき（ページが重くて描画が遅れても、演出が見えないまま消えないように） */
+    var done = false, end = function(){ if(done) return; done = true; if(fx.parentNode) fx.parentNode.removeChild(fx); b.classList.remove('pop'); };
+    fx.addEventListener('animationend', end);
+    setTimeout(end, 2500);
+  }
+  function bindLike(box){
+    box.querySelectorAll('.rv-like').forEach(function(b){
+      var busy = false;
+      b.addEventListener('click', function(){
+        if(busy) return;
+        var id = b.closest('.rv-item').getAttribute('data-id');
+        var was = b.classList.contains('on'), n0 = parseInt(b.getAttribute('data-n'), 10) || 0;
+        var on = !was, n1 = Math.max(0, n0 + (on ? 1 : -1));
+        likePaint(b, on, n1); setLiked(id, on); if(on) likeFx(b);
+        if(!API) return;
+        busy = true;
+        var cid = ''; try{ cid = localStorage.getItem('wos_cid') || ''; }catch(e){}
+        fetch(API + '/v1/like/' + encodeURIComponent(id), { method:'POST', mode:'cors', credentials:'omit', headers:{ 'content-type':'application/json' }, body: JSON.stringify(cid ? { cid: cid, on: on } : { on: on }) })
+          .then(function(r){ if(!r.ok) throw new Error(String(r.status)); return r.json(); })
+          .then(function(j){ busy = false; if(j && typeof j.likes === 'number') likePaint(b, on, Math.max(j.likes, on ? 1 : 0)); try{ if(W.WOS_TRACK) W.WOS_TRACK(on ? 'review_like' : 'review_unlike', {}); }catch(e){} })
+          .catch(function(){ busy = false; likePaint(b, was, n0); setLiked(id, was); });
+      });
+    });
   }
   function bindReport(box){
     box.querySelectorAll('.rv-report').forEach(function(b){
@@ -211,21 +256,27 @@
       });
     });
   }
-  S.renderReviews = function(gen){
-    var box = D.querySelector('[data-reviews="' + gen + '"]'); if(!box) return;
+  /* opts.box = 描く場所（省略時は世代ページの [data-reviews]）／opts.visible = 何件まで枠を伸ばすか／
+     opts.byLikes = いいねの多い順に並べる（シミュレーターの結果欄）／opts.emptyText = 0件のときの文 */
+  S.renderReviews = function(gen, opts){
+    opts = opts || {};
+    var RV_VISIBLE = opts.visible || RV_VISIBLE_DEF;
+    var box = opts.box || D.querySelector('[data-reviews="' + gen + '"]'); if(!box) return;
     var submitHref = (W.WOS_BASE || '') + '/submit/?gen=' + gen + '&review=1';
     function empty(msg){ box.classList.add('rv-none'); box.innerHTML = msg ? '<p class="live-note">' + msg + '</p>' : ''; }
     if(!API){ empty(''); return; }
     getJSON('/v1/reviews/' + gen).then(function(r){
       var items = (r && r.items) || [];
-      if(!items.length){ empty(t('この世代の口コミはまだありません。投稿フォームの「ひとこと」に書くと、ここに載ります。','No reviews for this generation yet — add a one-liner on the submission form and it will appear here.')); return; }
+      if(opts.box && String(box.getAttribute('data-reviews')) !== String(gen)) return;   /* 待っているあいだに世代が変わった */
+      if(!items.length){ empty(opts.emptyText || t('この世代の口コミはまだありません。投稿フォームの「ひとこと」に書くと、ここに載ります。','No reviews for this generation yet — add a one-liner on the submission form and it will appear here.')); return; }
+      if(opts.byLikes) items = items.slice().sort(function(a, b){ return (b.likes || 0) - (a.likes || 0) || (b.at || 0) - (a.at || 0); });
       box.classList.remove('rv-none');
-      var html = '<div class="rv-meta">' + t('全 ','') + '<b>' + items.length + '</b>' + t(' 件・新しい順',' reviews · newest first') + '</div>';
+      var html = '<div class="rv-meta">' + t('全 ','') + '<b>' + items.length + '</b>' + (opts.byLikes ? t(' 件・いいねの多い順',' reviews · most liked first') : t(' 件・新しい順',' reviews · newest first')) + '</div>';
       html += '<div class="rv-scroll' + (items.length > RV_VISIBLE ? ' on' : '') + '">' + items.map(reviewCard).join('') + '</div>'
         + (items.length > RV_VISIBLE ? '<div class="rv-more">' + t('▼ スクロールで続きを表示','▼ scroll for more') + '</div>' : '');
       box.innerHTML = html;
       relabelHeroes(box);
-      bindReport(box);
+      bindReport(box); bindLike(box);
     }).catch(function(){ empty(''); });
   };
 
@@ -322,7 +373,7 @@
       + '<label class="consent" style="margin:10px 0 0"><input type="checkbox" id="st-hidedmg"><span>' + t('口コミにダメージを表示しない（統計の集計には使われます）','Hide my damage in the review (still used for aggregate stats)') + '</span></label></div>';
     html += '<label class="consent"><input type="checkbox" id="st-consent"><span>' + t('匿名の統計データとして送信し、当サイトで集計・公開することに同意します（個人を特定する情報は送信されません。「ひとこと」と表示名は口コミとして公開されます）。','I agree to submit this as anonymous statistics for aggregation and publication on this site. No identifying information is sent; the one-liner and display name are published as a review.') + ' <a href="' + (W.WOS_BASE||'') + '/privacy.html' + '\" target="_blank" rel="noopener">' + t('プライバシーポリシー','Privacy policy') + '</a></span></label>'
       + (W.WOS_TURNSTILE_SITEKEY ? '<div class="cf-turnstile" data-sitekey="' + esc(W.WOS_TURNSTILE_SITEKEY) + '" data-size="flexible" style="margin:8px 0"></div>' : '')
-      + '<button type="button" class="submit-btn" id="st-submit" disabled>' + t('統計に投稿する','Submit to stats') + '</button>'
+      + '<button type="button" class="submit-btn" id="st-submit" disabled>' + t('口コミを投稿する','Post review') + '</button>'
       + '<p class="note" id="st-prev" style="margin-top:6px"></p>'
       + '<div class="err" id="st-err"></div><div id="st-result"></div>';
     container.innerHTML = html;
@@ -432,11 +483,11 @@
         comment: cmt.value.trim() || null, nick: nick.value.trim() || null, showDamage: !hideDmg.checked,
         editKey: editKey, turnstile: tsToken(container),
         cid: (function(){ try{ if(localStorage.getItem('wos_usage_off') === '1') return undefined; var c = localStorage.getItem('wos_cid'); return /^[a-f0-9]{32}$/.test(c || '') ? c : undefined; }catch(e){ return undefined; } })() };
-      if(!API){ err.textContent = t('投稿先が設定されていません。','Submission endpoint is not configured.'); btn.disabled = false; btn.textContent = t('統計に投稿する','Submit to stats'); return; }
+      if(!API){ err.textContent = t('投稿先が設定されていません。','Submission endpoint is not configured.'); btn.disabled = false; btn.textContent = t('口コミを投稿する','Post review'); return; }
       fetch(API + '/v1/submit', { method:'POST', mode:'cors', credentials:'omit', headers:{ 'content-type':'application/json' }, body: JSON.stringify(body) })
         .then(function(x){ return x.json().then(function(j){ return { ok: x.ok, j: j }; }); })
         .then(function(o){
-          btn.textContent = t('統計に投稿する','Submit to stats'); btn.disabled = false;
+          btn.textContent = t('口コミを投稿する','Post review'); btn.disabled = false;
           if(!o.ok || !o.j.ok){
             var m = o.j && o.j.error;
             err.textContent = m === 'turnstile' ? t('人間確認に失敗しました。ページを再読み込みしてください。','Verification failed. Please reload.')
@@ -454,7 +505,7 @@
           res.scrollIntoView({ behavior:'smooth', block:'start' });
           if(opts.onSubmitted) opts.onSubmitted(o.j);
         })
-        .catch(function(){ btn.disabled = false; btn.textContent = t('統計に投稿する','Submit to stats'); err.textContent = t('通信エラーです。時間をおいて再度お試しください。','Network error. Please try again later.'); });
+        .catch(function(){ btn.disabled = false; btn.textContent = t('口コミを投稿する','Post review'); err.textContent = t('通信エラーです。時間をおいて再度お試しください。','Network error. Please try again later.'); });
     });
   };
 
