@@ -281,12 +281,38 @@ Object.assign(window.WOS_TR, {
     return t;
   }
 
+  /* 辞書の見出しには、行頭に絵文字が付いたものがある（例: "🎯 最適な兵種比率を計算"）。
+     HTML 側の絵文字はアイコン（SVG）に置き換え済みで、文字としては残っていないので、
+     行頭の絵文字・記号を取り除いた形でも引けるようにする（v167。これが無いとアイコン付きの見出しが日本語のまま残る） */
+  var JA_RE = /[\u3041-\u3096\u30a1-\u30fa\u4e00-\u9faf]/;
+  function bare(s) { return String(s).replace(/^[^A-Za-z0-9\u3041-\u3096\u30a1-\u30fa\u4e00-\u9faf(\uff08\u300c\u300e\u3010\[\u203b+\-<]+/, "").trim(); }
+  var NORM = {}, normN = -1, NAMES = [], namesN = -1;
+  function norm() {
+    var keys = Object.keys(TR);
+    if (keys.length === normN) return NORM;
+    normN = keys.length; NORM = {};
+    keys.forEach(function(k) { var b = bare(k); if (b && b !== k && NORM[b] == null && TR[b] == null) NORM[b] = bare(TR[k]); });
+    return NORM;
+  }
+  /* 文の途中に入った英雄名（例: 「参加者3(ソユン)を…」）を英語名に直す */
+  function names(t) {
+    if (!JA_RE.test(t) || !window.WOS_HEROES || !window.WOS_HERO_EN) return t;
+    if (namesN !== window.WOS_HEROES.length) {
+      namesN = window.WOS_HEROES.length;
+      NAMES = window.WOS_HEROES.filter(function(h) { return h.name && window.WOS_HERO_EN[h.id]; }).map(function(h) { return [h.name, window.WOS_HERO_EN[h.id]]; }).sort(function(a, b) { return b[0].length - a[0].length; });
+    }
+    NAMES.forEach(function(p) { if (t.indexOf(p[0]) >= 0) t = t.split(p[0]).join(p[1]); });
+    t = t.replace(/(\u76fe|\u69cd|\u5f13)(?= hero| slot)/g, function(c) { return { '\u76fe': 'INF', '\u69cd': 'LAN', '\u5f13': 'MKS' }[c]; });
+    return t;
+  }
   function tr(s) {
     if (s == null) return s;
     var k = s.replace(/\s+/g, " ").trim();
     if (!k) return s;
     if (TR[k] != null) { return s.replace(/\s+/g, " ").replace(k, TR[k]); }
-    var d = dyn(k);
+    var nb = norm()[bare(k)];
+    if (nb != null) { return s.replace(/\s+/g, " ").replace(k, nb); }
+    var d = names(dyn(k));
     if (d !== k) return s.replace(k, d);
     return s;
   }

@@ -674,3 +674,10 @@ addAppRow(); addAppRow(); addAppRow();
 window.FD_TEST = { parsePower:parsePower, fmtPower:fmtPower, solveWhole:solveWhole, solveSplit:solveSplit, evalAssign:evalAssign };
 
 })();
+
+/* 英語版: 画面に見えない読み上げ用の文字も英語にする（v167） */
+(function(){
+  if((window.WOS_LANG || 'ja') !== 'en') return;
+  function fix(){ try{ document.querySelectorAll('.fd-modal-close').forEach(function(b){ b.setAttribute('aria-label', 'Close'); }); }catch(e){} }
+  if(document.readyState !== 'loading') fix(); else document.addEventListener('DOMContentLoaded', fix);
+})();

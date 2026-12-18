@@ -178,7 +178,7 @@ function buildPicker(){
       var on=selected.indexOf(h.id)>=0;
       var eff = bearEff(h) ? '<span class="ok">'+WOS_skillLabel(h.joiner.label)+'</span>' : '<span class="na">'+t('熊で効果なし','No bear effect')+'</span>';
       html+='<div class="hcard" data-id="'+h.id+'" style="cursor:pointer;'+(on?'outline:2px solid var(--ember)':'')+'">'
-        +'<img src="'+WOS_HERO_ICON(h)+'" alt="'+(h.name||'')+'" style="border-color:'+C.RAR_HEX[h.rar]+'">'
+        +'<img src="'+WOS_HERO_ICON(h)+'" alt="'+((window.WOS_heroName&&WOS_heroName(h))||h.name||'')+'" style="border-color:'+C.RAR_HEX[h.rar]+'">'
         +'<div class="hn">'+WOS_heroName(h)+'</div><div class="hs">'+eff+'</div></div>';
     });
   });
@@ -243,7 +243,10 @@ window.addEventListener('DOMContentLoaded', function() {
   document.title = 'Left-Hero Checker | Whiteout Tools Lab';
   var TR = window.LH_TR;
 
-  function tr(s) { var k = s.replace(/\s+/g, ' ').trim(); return TR[k] != null ? s.replace(k, TR[k]) : s; }
+  /* 辞書の見出しの行頭にある絵文字は、HTML 側ではアイコンに置き換え済み。絵文字を除いた形でも引けるようにする（v167） */
+  function bare(s) { return String(s).replace(/^[^A-Za-z0-9\u3041-\u3096\u30a1-\u30fa\u4e00-\u9faf(\uff08\u300c\u300e\u3010\[\u203b+\-<]+/, '').trim(); }
+  var NORM = {}; Object.keys(TR).forEach(function(k) { var b = bare(k); if (b && b !== k && TR[b] == null && NORM[b] == null) NORM[b] = bare(TR[k]); });
+  function tr(s) { var k = s.replace(/\s+/g, ' ').trim(); if (TR[k] != null) return s.replace(k, TR[k]); var nb = NORM[bare(k)]; return nb != null ? s.replace(k, nb) : s; }
   var h1 = document.querySelector('h1');
   if (h1) h1.innerHTML = 'Bear Hunt <span class="acc">Left-Hero Checker</span>';
   var lead = document.querySelector('.lead');
